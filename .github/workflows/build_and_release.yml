@@ -83,6 +83,7 @@ jobs:
           name: nuget-packages
           path: artifacts/nuget/*.nupkg
           if-no-files-found: error
+          retention-days: 1
 
   build-app-packaged:
     name: Build Packaged App (${{ matrix.platform }})
@@ -154,6 +155,7 @@ jobs:
           name: packaged-msix-${{ matrix.platform }}
           path: WingetGUIInstaller/Packages/*/*.msixbundle
           if-no-files-found: error
+          retention-days: 1
 
   build-app-unpackaged:
     name: Build Unpackaged App (${{ matrix.platform }})
@@ -211,6 +213,7 @@ jobs:
           name: velopack-${{ matrix.platform }}
           path: Releases\**
           if-no-files-found: error
+          retention-days: 1
 
   publish-release:
     name: Publish Release
