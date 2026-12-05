@@ -1,5 +1,5 @@
-using WingetHelper.Models;
 using WingetGUIInstaller.Services;
+using WingetHelper.Models;
 
 namespace WingetHelper.Tests;
 
@@ -10,13 +10,9 @@ public class PackageExclusionFilterTests
     {
         var excluded = PackageExclusionFilter.ShouldExclude(
             new WingetPackageEntry { Id = "Contoso.Blocked", Source = "winget" },
+            CreateContext(ignoreEmptySourcesEnabled: true, sourceFilteringEnabled: false, packageFilteringEnabled: true),
             ignoreSourceExclusion: false,
-            ignorePackageExclusion: false,
-            ignoreEmptyPackageSourcesEnabled: true,
-            excludedPackageSourcesEnabled: false,
-            excludedPackagesEnabled: true,
-            isPackageSourceExcluded: _ => false,
-            isPackageExcluded: _ => true);
+            ignorePackageExclusion: false);
 
         Assert.True(excluded);
     }
@@ -26,13 +22,9 @@ public class PackageExclusionFilterTests
     {
         var excluded = PackageExclusionFilter.ShouldExclude(
             new WingetPackageEntry { Id = "Contoso.Blocked", Source = "winget" },
+            CreateContext(ignoreEmptySourcesEnabled: false, sourceFilteringEnabled: true, packageFilteringEnabled: true),
             ignoreSourceExclusion: false,
-            ignorePackageExclusion: false,
-            ignoreEmptyPackageSourcesEnabled: false,
-            excludedPackageSourcesEnabled: true,
-            excludedPackagesEnabled: true,
-            isPackageSourceExcluded: _ => false,
-            isPackageExcluded: _ => true);
+            ignorePackageExclusion: false);
 
         Assert.True(excluded);
     }
@@ -42,14 +34,23 @@ public class PackageExclusionFilterTests
     {
         var excluded = PackageExclusionFilter.ShouldExclude(
             new WingetPackageEntry { Id = "Contoso.Blocked", Source = "winget" },
+            CreateContext(ignoreEmptySourcesEnabled: false, sourceFilteringEnabled: false, packageFilteringEnabled: false),
             ignoreSourceExclusion: false,
-            ignorePackageExclusion: false,
-            ignoreEmptyPackageSourcesEnabled: false,
-            excludedPackageSourcesEnabled: false,
-            excludedPackagesEnabled: false,
-            isPackageSourceExcluded: _ => false,
-            isPackageExcluded: _ => true);
+            ignorePackageExclusion: false);
 
         Assert.False(excluded);
+    }
+
+    private static PackageExclusionContext CreateContext(
+        bool ignoreEmptySourcesEnabled,
+        bool sourceFilteringEnabled,
+        bool packageFilteringEnabled)
+    {
+        return new PackageExclusionContext(
+            ignoreEmptySourcesEnabled,
+            sourceFilteringEnabled,
+            packageFilteringEnabled,
+            new HashSet<string> { "other-source" },
+            new HashSet<string> { "Contoso.Blocked" });
     }
 }

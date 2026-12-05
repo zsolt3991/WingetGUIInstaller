@@ -7,17 +7,13 @@ internal static class PackageExclusionFilter
 {
     internal static bool ShouldExclude(
         WingetPackageEntry package,
+        PackageExclusionContext context,
         bool ignoreSourceExclusion,
-        bool ignorePackageExclusion,
-        bool ignoreEmptyPackageSourcesEnabled,
-        bool excludedPackageSourcesEnabled,
-        bool excludedPackagesEnabled,
-        Func<string, bool> isPackageSourceExcluded,
-        Func<string, bool> isPackageExcluded)
+        bool ignorePackageExclusion)
     {
         // Filter packages with no source
         if (!ignoreSourceExclusion &&
-            ignoreEmptyPackageSourcesEnabled &&
+            context.IgnoreEmptyPackageSourcesEnabled &&
             string.IsNullOrWhiteSpace(package.Source))
         {
             return true;
@@ -25,16 +21,16 @@ internal static class PackageExclusionFilter
 
         // Filter ignored sources
         if (!ignoreSourceExclusion &&
-            excludedPackageSourcesEnabled &&
-            isPackageSourceExcluded(package.Source))
+            context.ExcludedPackageSourcesEnabled &&
+            context.ExcludedPackageSources.Contains(package.Source))
         {
             return true;
         }
 
         // Filter ignored packages
         if (!ignorePackageExclusion &&
-            excludedPackagesEnabled &&
-            isPackageExcluded(package.Id))
+            context.ExcludedPackagesEnabled &&
+            context.ExcludedPackageIds.Contains(package.Id))
         {
             return true;
         }

@@ -28,6 +28,7 @@
   <ItemGroup>
     <!-- Compile the pure filter policy directly to keep tests independent of WinUI startup. -->
     <Compile Include="..\WingetGUIInstaller\Services\PackageExclusionFilter.cs" Link="PackageExclusionFilter.cs" />
+    <Compile Include="..\WingetGUIInstaller\Services\PackageExclusionContext.cs" Link="PackageExclusionContext.cs" />
   </ItemGroup>
 
 </Project>
