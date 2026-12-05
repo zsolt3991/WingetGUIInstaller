@@ -169,22 +169,23 @@ namespace WingetGUIInstaller.Services
 
         private bool IsPackageExcuded(WingetPackageEntry wingetPackageEntry, bool ignoreSourceExclusion, bool ignorePackageExclusion)
         {
-            if (!ignoreSourceExclusion)
+            // Filter packages with no source
+            if (!ignoreSourceExclusion &&
+                _exclusionsManager.IgnoreEmptyPackageSourcesEnabled &&
+                string.IsNullOrWhiteSpace(wingetPackageEntry.Source))
             {
-                // Filter packages with no source
-                if (_exclusionsManager.IgnoreEmptyPackageSourcesEnabled)
-                {
-                    return string.IsNullOrWhiteSpace(wingetPackageEntry.Source);
-                }
-
-                // Filter Ignored Sources
-                if (_exclusionsManager.ExcludedPackageSourcesEnabled)
-                {
-                    return _exclusionsManager.IsPackageSourceExcluded(wingetPackageEntry.Source);
-                }
+                return true;
             }
 
-            // Filter Ignored Packages
+            // Filter ignored sources
+            if (!ignoreSourceExclusion &&
+                _exclusionsManager.ExcludedPackageSourcesEnabled &&
+                _exclusionsManager.IsPackageSourceExcluded(wingetPackageEntry.Source))
+            {
+                return true;
+            }
+
+            // Filter ignored packages
             if (!ignorePackageExclusion && _exclusionsManager.ExcludedPackagesEnabled &&
                 _exclusionsManager.IsPackageExcluded(wingetPackageEntry.Id))
             {
