@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace WingetGUIInstaller.Services;
 
 internal sealed record PackageExclusionContext(
-    bool IgnoreEmptyPackageSourcesEnabled,
+    bool ExcludePackagesWithoutSourceEnabled,
     bool ExcludedPackageSourcesEnabled,
     bool ExcludedPackagesEnabled,
     Func<string, bool> IsPackageSourceExcluded,

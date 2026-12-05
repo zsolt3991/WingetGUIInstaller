@@ -312,11 +312,11 @@
   <data name="HomePageField.Text" xml:space="preserve">
     <value>Homepage:</value>
   </data>
-  <data name="IgnoreEmptyPackageSourceToggle.Description" xml:space="preserve">
+  <data name="ExcludePackagesWithoutSourceToggle.Description" xml:space="preserve">
     <value>Packages that do not have a package source will be hidden from results.</value>
   </data>
-  <data name="IgnoreEmptyPackageSourceToggle.Header" xml:space="preserve">
-    <value>Ignore Packages without explicit Package Source</value>
+  <data name="ExcludePackagesWithoutSourceToggle.Header" xml:space="preserve">
+    <value>Exclude packages without a package source</value>
   </data>
   <data name="IgnoreImportedUnavailableToggle.Description" xml:space="preserve">
     <value>Ignore packages present in the packages list that are not available anymore</value>

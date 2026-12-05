@@ -13,7 +13,7 @@ internal static class PackageExclusionFilter
     {
         // Filter packages with no source
         if (!ignoreSourceExclusion &&
-            context.IgnoreEmptyPackageSourcesEnabled &&
+            context.ExcludePackagesWithoutSourceEnabled &&
             string.IsNullOrWhiteSpace(package.Source))
         {
             return true;

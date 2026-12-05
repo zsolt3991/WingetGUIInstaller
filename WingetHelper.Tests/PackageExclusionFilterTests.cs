@@ -10,7 +10,7 @@ public class PackageExclusionFilterTests
     {
         var excluded = PackageExclusionFilter.ShouldExclude(
             new WingetPackageEntry { Id = "Contoso.Blocked", Source = "winget" },
-            CreateContext(ignoreEmptySourcesEnabled: true, sourceFilteringEnabled: false, packageFilteringEnabled: true),
+            CreateContext(excludePackagesWithoutSource: true, sourceFilteringEnabled: false, packageFilteringEnabled: true),
             ignoreSourceExclusion: false,
             ignorePackageExclusion: false);
 
@@ -22,7 +22,7 @@ public class PackageExclusionFilterTests
     {
         var excluded = PackageExclusionFilter.ShouldExclude(
             new WingetPackageEntry { Id = "Contoso.Blocked", Source = "winget" },
-            CreateContext(ignoreEmptySourcesEnabled: false, sourceFilteringEnabled: true, packageFilteringEnabled: true),
+            CreateContext(excludePackagesWithoutSource: false, sourceFilteringEnabled: true, packageFilteringEnabled: true),
             ignoreSourceExclusion: false,
             ignorePackageExclusion: false);
 
@@ -34,7 +34,7 @@ public class PackageExclusionFilterTests
     {
         var excluded = PackageExclusionFilter.ShouldExclude(
             new WingetPackageEntry { Id = "Contoso.Blocked", Source = "winget" },
-            CreateContext(ignoreEmptySourcesEnabled: false, sourceFilteringEnabled: false, packageFilteringEnabled: false),
+            CreateContext(excludePackagesWithoutSource: false, sourceFilteringEnabled: false, packageFilteringEnabled: false),
             ignoreSourceExclusion: false,
             ignorePackageExclusion: false);
 
@@ -42,12 +42,12 @@ public class PackageExclusionFilterTests
     }
 
     private static PackageExclusionContext CreateContext(
-        bool ignoreEmptySourcesEnabled,
+        bool excludePackagesWithoutSource,
         bool sourceFilteringEnabled,
         bool packageFilteringEnabled)
     {
         return new PackageExclusionContext(
-            ignoreEmptySourcesEnabled,
+            excludePackagesWithoutSource,
             sourceFilteringEnabled,
             packageFilteringEnabled,
             source => source == "other-source",

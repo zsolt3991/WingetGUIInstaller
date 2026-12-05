@@ -29,7 +29,7 @@ namespace WingetGUIInstaller.ViewModels
         private readonly ExclusionsManager _exclusionsManager;
         private readonly ISettingsStorageHelper<string> _configurationStore;
         private readonly ObservableCollection<WingetPackageSourceViewModel> _packageSources;
-        private bool? _ignoreEmptyPackageSourceEnabled;
+        private bool? _excludePackagesWithoutSourceEnabled;
         private bool? _packageSourceFilteringEnabled;
 
         [ObservableProperty]
@@ -85,15 +85,15 @@ namespace WingetGUIInstaller.ViewModels
             }
         }
 
-        public bool IgnoreEmptyPackageSourceEnabled
+        public bool ExcludePackagesWithoutSourceEnabled
         {
-            get => _ignoreEmptyPackageSourceEnabled ??= _configurationStore
-               .GetValueOrDefault(ConfigurationPropertyKeys.IgnoreEmptyPackageSources, ConfigurationPropertyKeys.IgnoreEmptyPackageSourcesDefaultValue);
+            get => _excludePackagesWithoutSourceEnabled ??= _configurationStore
+               .GetValueOrDefault(ConfigurationPropertyKeys.ExcludePackagesWithoutSource, ConfigurationPropertyKeys.ExcludePackagesWithoutSourceDefaultValue);
             set
             {
-                if (SetProperty(ref _ignoreEmptyPackageSourceEnabled, value))
+                if (SetProperty(ref _excludePackagesWithoutSourceEnabled, value))
                 {
-                    _configurationStore.Save(ConfigurationPropertyKeys.IgnoreEmptyPackageSources, value);
+                    _configurationStore.Save(ConfigurationPropertyKeys.ExcludePackagesWithoutSource, value);
                     WeakReferenceMessenger.Default.Send(new IgnoreEmptySourcesStatusChangedMessage(value));
                 }
             }

@@ -24,8 +24,8 @@
                     </Grid.RowDefinitions>
 
                     <StackPanel Grid.Row="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Orientation="Vertical" ScrollViewer.VerticalScrollMode="Enabled">
-                        <controls:SettingsCard x:Uid="IgnoreEmptyPackageSourceToggle" Margin="0,1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
-                            <ToggleSwitch HorizontalAlignment="Right" VerticalAlignment="Center" IsOn="{x:Bind ViewModel.IgnoreEmptyPackageSourceEnabled, Mode=TwoWay}" />
+                        <controls:SettingsCard x:Uid="ExcludePackagesWithoutSourceToggle" Margin="0,1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                            <ToggleSwitch HorizontalAlignment="Right" VerticalAlignment="Center" IsOn="{x:Bind ViewModel.ExcludePackagesWithoutSourceEnabled, Mode=TwoWay}" />
                         </controls:SettingsCard>
                         <controls:SettingsCard x:Uid="FilterEnabledPackageSourcesToggle" Margin="0,1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
                             <ToggleSwitch HorizontalAlignment="Right" VerticalAlignment="Center" IsOn="{x:Bind ViewModel.PackageSourceFilteringEnabled, Mode=TwoWay}" />
