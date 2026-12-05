@@ -1,12 +1,12 @@
 using System;
+using WingetHelper.Models;
 
 namespace WingetGUIInstaller.Services;
 
 internal static class PackageExclusionFilter
 {
     internal static bool ShouldExclude(
-        string packageId,
-        string packageSource,
+        WingetPackageEntry package,
         bool ignoreSourceExclusion,
         bool ignorePackageExclusion,
         bool ignoreEmptyPackageSourcesEnabled,
@@ -18,7 +18,7 @@ internal static class PackageExclusionFilter
         // Filter packages with no source
         if (!ignoreSourceExclusion &&
             ignoreEmptyPackageSourcesEnabled &&
-            string.IsNullOrWhiteSpace(packageSource))
+            string.IsNullOrWhiteSpace(package.Source))
         {
             return true;
         }
@@ -26,7 +26,7 @@ internal static class PackageExclusionFilter
         // Filter ignored sources
         if (!ignoreSourceExclusion &&
             excludedPackageSourcesEnabled &&
-            isPackageSourceExcluded(packageSource))
+            isPackageSourceExcluded(package.Source))
         {
             return true;
         }
@@ -34,7 +34,7 @@ internal static class PackageExclusionFilter
         // Filter ignored packages
         if (!ignorePackageExclusion &&
             excludedPackagesEnabled &&
-            isPackageExcluded(packageId))
+            isPackageExcluded(package.Id))
         {
             return true;
         }

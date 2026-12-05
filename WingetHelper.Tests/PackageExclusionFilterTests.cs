@@ -1,3 +1,4 @@
+using WingetHelper.Models;
 using WingetGUIInstaller.Services;
 
 namespace WingetHelper.Tests;
@@ -8,8 +9,7 @@ public class PackageExclusionFilterTests
     public void ShouldExclude_AppliesPackageIdExclusionWhenIgnoringEmptySources()
     {
         var excluded = PackageExclusionFilter.ShouldExclude(
-            "Contoso.Blocked",
-            "winget",
+            new WingetPackageEntry { Id = "Contoso.Blocked", Source = "winget" },
             ignoreSourceExclusion: false,
             ignorePackageExclusion: false,
             ignoreEmptyPackageSourcesEnabled: true,
@@ -25,8 +25,7 @@ public class PackageExclusionFilterTests
     public void ShouldExclude_AppliesPackageIdExclusionAfterNonMatchingSourceFilter()
     {
         var excluded = PackageExclusionFilter.ShouldExclude(
-            "Contoso.Blocked",
-            "winget",
+            new WingetPackageEntry { Id = "Contoso.Blocked", Source = "winget" },
             ignoreSourceExclusion: false,
             ignorePackageExclusion: false,
             ignoreEmptyPackageSourcesEnabled: false,
@@ -42,8 +41,7 @@ public class PackageExclusionFilterTests
     public void ShouldExclude_DoesNotApplyPackageIdExclusionWhenFeatureIsDisabled()
     {
         var excluded = PackageExclusionFilter.ShouldExclude(
-            "Contoso.Blocked",
-            "winget",
+            new WingetPackageEntry { Id = "Contoso.Blocked", Source = "winget" },
             ignoreSourceExclusion: false,
             ignorePackageExclusion: false,
             ignoreEmptyPackageSourcesEnabled: false,

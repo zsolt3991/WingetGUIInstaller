@@ -170,8 +170,7 @@ namespace WingetGUIInstaller.Services
         private bool IsPackageExcuded(WingetPackageEntry wingetPackageEntry, bool ignoreSourceExclusion, bool ignorePackageExclusion)
         {
             return PackageExclusionFilter.ShouldExclude(
-                wingetPackageEntry.Id,
-                wingetPackageEntry.Source,
+                wingetPackageEntry,
                 ignoreSourceExclusion,
                 ignorePackageExclusion,
                 _exclusionsManager.IgnoreEmptyPackageSourcesEnabled,
