@@ -25,4 +25,9 @@
     <ProjectReference Include="..\WingetHelper\WingetHelper.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Compile the pure filter policy directly to keep tests independent of WinUI startup. -->
+    <Compile Include="..\WingetGUIInstaller\Services\PackageExclusionFilter.cs" Link="PackageExclusionFilter.cs" />
+  </ItemGroup>
+
 </Project>

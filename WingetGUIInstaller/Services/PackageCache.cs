@@ -169,30 +169,16 @@ namespace WingetGUIInstaller.Services
 
         private bool IsPackageExcuded(WingetPackageEntry wingetPackageEntry, bool ignoreSourceExclusion, bool ignorePackageExclusion)
         {
-            // Filter packages with no source
-            if (!ignoreSourceExclusion &&
-                _exclusionsManager.IgnoreEmptyPackageSourcesEnabled &&
-                string.IsNullOrWhiteSpace(wingetPackageEntry.Source))
-            {
-                return true;
-            }
-
-            // Filter ignored sources
-            if (!ignoreSourceExclusion &&
-                _exclusionsManager.ExcludedPackageSourcesEnabled &&
-                _exclusionsManager.IsPackageSourceExcluded(wingetPackageEntry.Source))
-            {
-                return true;
-            }
-
-            // Filter ignored packages
-            if (!ignorePackageExclusion && _exclusionsManager.ExcludedPackagesEnabled &&
-                _exclusionsManager.IsPackageExcluded(wingetPackageEntry.Id))
-            {
-                return true;
-            }
-
-            return false;
+            return PackageExclusionFilter.ShouldExclude(
+                wingetPackageEntry.Id,
+                wingetPackageEntry.Source,
+                ignoreSourceExclusion,
+                ignorePackageExclusion,
+                _exclusionsManager.IgnoreEmptyPackageSourcesEnabled,
+                _exclusionsManager.ExcludedPackageSourcesEnabled,
+                _exclusionsManager.ExcludedPackagesEnabled,
+                source => _exclusionsManager.IsPackageSourceExcluded(source),
+                packageId => _exclusionsManager.IsPackageExcluded(packageId));
         }
 
         private static Dictionary<PackageFilterCriteria, string> ParseSearchQuery(string searchQuery, out string strippedQuery)
