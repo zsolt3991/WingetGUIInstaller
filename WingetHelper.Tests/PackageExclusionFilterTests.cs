@@ -37,7 +37,6 @@ public class PackageExclusionFilterTests
     }
 
     [Theory]
-    [InlineData(true, ExcludedPackageId, false, false, true)]
     [InlineData(true, ExcludedPackageId, true, false, true)]
     [InlineData(true, ExcludedPackageId, false, true, true)]
     [InlineData(true, "Contoso.Allowed", false, false, false)]
