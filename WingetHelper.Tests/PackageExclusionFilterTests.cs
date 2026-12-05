@@ -37,25 +37,36 @@ public class PackageExclusionFilterTests
     }
 
     [Theory]
-    [InlineData(true, ExcludedPackageId, true, false, true)]
-    [InlineData(true, ExcludedPackageId, false, true, true)]
-    [InlineData(true, "Contoso.Allowed", false, false, false)]
-    [InlineData(false, ExcludedPackageId, false, false, false)]
+    [InlineData(true, ExcludedPackageId, true)]
+    [InlineData(true, "Contoso.Allowed", false)]
+    [InlineData(false, ExcludedPackageId, false)]
     public void ShouldExclude_AppliesPackageIdFilter(
         bool packageFilteringEnabled,
         string packageId,
-        bool excludePackagesWithoutSource,
-        bool sourceFilteringEnabled,
         bool expected)
     {
         var excluded = ShouldExclude(
             new WingetPackageEntry { Id = packageId, Source = "winget" },
+            CreateContext(packageFilteringEnabled: packageFilteringEnabled));
+
+        Assert.Equal(expected, excluded);
+    }
+
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public void ShouldExclude_AppliesPackageIdFilterAfterNonMatchingSourceFilters(
+        bool excludePackagesWithoutSource,
+        bool sourceFilteringEnabled)
+    {
+        var excluded = ShouldExclude(
+            new WingetPackageEntry { Id = ExcludedPackageId, Source = "winget" },
             CreateContext(
                 excludePackagesWithoutSource,
                 sourceFilteringEnabled,
-                packageFilteringEnabled));
+                packageFilteringEnabled: true));
 
-        Assert.Equal(expected, excluded);
+        Assert.True(excluded);
     }
 
     [Theory]
