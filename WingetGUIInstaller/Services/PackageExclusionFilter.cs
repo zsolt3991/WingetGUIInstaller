@@ -22,7 +22,7 @@ internal static class PackageExclusionFilter
         // Filter ignored sources
         if (!ignoreSourceExclusion &&
             context.ExcludedPackageSourcesEnabled &&
-            context.ExcludedPackageSources.Contains(package.Source))
+            context.IsPackageSourceExcluded(package.Source))
         {
             return true;
         }
@@ -30,7 +30,7 @@ internal static class PackageExclusionFilter
         // Filter ignored packages
         if (!ignorePackageExclusion &&
             context.ExcludedPackagesEnabled &&
-            context.ExcludedPackageIds.Contains(package.Id))
+            context.IsPackageExcluded(package.Id))
         {
             return true;
         }

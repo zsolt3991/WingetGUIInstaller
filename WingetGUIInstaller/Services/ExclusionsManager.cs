@@ -31,21 +31,12 @@ namespace WingetGUIInstaller.Services
 
         internal PackageExclusionContext CreatePackageExclusionContext()
         {
-            if (_excludedPackageIds == default)
-            {
-                _excludedPackageIds = LoadPackageExclusionList();
-            }
-            if (_excludedPackageSources == default)
-            {
-                _excludedPackageSources = LoadPackageSourceExclusionList();
-            }
-
             return new PackageExclusionContext(
                 IgnoreEmptyPackageSourcesEnabled,
                 ExcludedPackageSourcesEnabled,
                 ExcludedPackagesEnabled,
-                new HashSet<string>(_excludedPackageSources),
-                new HashSet<string>(_excludedPackageIds));
+                source => IsPackageSourceExcluded(source, true),
+                packageId => IsPackageExcluded(packageId, true));
         }
 
         public bool AddPackageExclusion(string exclusionId)

@@ -50,7 +50,7 @@ public class PackageExclusionFilterTests
             ignoreEmptySourcesEnabled,
             sourceFilteringEnabled,
             packageFilteringEnabled,
-            new HashSet<string> { "other-source" },
-            new HashSet<string> { "Contoso.Blocked" });
+            source => source == "other-source",
+            packageId => packageId == "Contoso.Blocked");
     }
 }
