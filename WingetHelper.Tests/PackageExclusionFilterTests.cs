@@ -5,24 +5,16 @@ namespace WingetHelper.Tests;
 
 public class PackageExclusionFilterTests
 {
-    [Fact]
-    public void ShouldExclude_AppliesPackageIdExclusionWhenIgnoringEmptySources()
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public void ShouldExclude_AppliesPackageIdExclusionAfterSourceChecks(
+        bool excludePackagesWithoutSource,
+        bool sourceFilteringEnabled)
     {
         var excluded = PackageExclusionFilter.ShouldExclude(
             new WingetPackageEntry { Id = "Contoso.Blocked", Source = "winget" },
-            CreateContext(excludePackagesWithoutSource: true, sourceFilteringEnabled: false, packageFilteringEnabled: true),
-            ignoreSourceExclusion: false,
-            ignorePackageExclusion: false);
-
-        Assert.True(excluded);
-    }
-
-    [Fact]
-    public void ShouldExclude_AppliesPackageIdExclusionAfterNonMatchingSourceFilter()
-    {
-        var excluded = PackageExclusionFilter.ShouldExclude(
-            new WingetPackageEntry { Id = "Contoso.Blocked", Source = "winget" },
-            CreateContext(excludePackagesWithoutSource: false, sourceFilteringEnabled: true, packageFilteringEnabled: true),
+            CreateContext(excludePackagesWithoutSource, sourceFilteringEnabled, packageFilteringEnabled: true),
             ignoreSourceExclusion: false,
             ignorePackageExclusion: false);
 
