@@ -6,31 +6,22 @@ namespace WingetHelper.Tests;
 public class PackageExclusionFilterTests
 {
     [Theory]
-    [InlineData(true, false)]
-    [InlineData(false, true)]
+    [InlineData(true, false, true, true)]
+    [InlineData(false, true, true, true)]
+    [InlineData(false, false, false, false)]
     public void ShouldExclude_AppliesPackageIdExclusionAfterSourceChecks(
         bool excludePackagesWithoutSource,
-        bool sourceFilteringEnabled)
+        bool sourceFilteringEnabled,
+        bool packageFilteringEnabled,
+        bool expected)
     {
         var excluded = PackageExclusionFilter.ShouldExclude(
             new WingetPackageEntry { Id = "Contoso.Blocked", Source = "winget" },
-            CreateContext(excludePackagesWithoutSource, sourceFilteringEnabled, packageFilteringEnabled: true),
+            CreateContext(excludePackagesWithoutSource, sourceFilteringEnabled, packageFilteringEnabled),
             ignoreSourceExclusion: false,
             ignorePackageExclusion: false);
 
-        Assert.True(excluded);
-    }
-
-    [Fact]
-    public void ShouldExclude_DoesNotApplyPackageIdExclusionWhenFeatureIsDisabled()
-    {
-        var excluded = PackageExclusionFilter.ShouldExclude(
-            new WingetPackageEntry { Id = "Contoso.Blocked", Source = "winget" },
-            CreateContext(excludePackagesWithoutSource: false, sourceFilteringEnabled: false, packageFilteringEnabled: false),
-            ignoreSourceExclusion: false,
-            ignorePackageExclusion: false);
-
-        Assert.False(excluded);
+        Assert.Equal(expected, excluded);
     }
 
     private static PackageExclusionContext CreateContext(
