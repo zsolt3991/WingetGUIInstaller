@@ -65,7 +65,7 @@ namespace WingetGUIInstaller.Services
                 return new List<WingetPackageEntry>();
             }
 
-            return _installedPackages.FindAll(package => !IsPackageExcuded(package, ignoreSourceExclusion, ignorePackageExclusion));
+            return FilterPackages(_installedPackages, ignoreSourceExclusion, ignorePackageExclusion);
         }
 
         public async Task<List<WingetPackageEntry>> GetUpgradablePackages(bool forceReload = false,
@@ -84,7 +84,7 @@ namespace WingetGUIInstaller.Services
                 return new List<WingetPackageEntry>();
             }
 
-            return _upgradablePackages.FindAll(package => !IsPackageExcuded(package, ignoreSourceExclusion, ignorePackageExclusion));
+            return FilterPackages(_upgradablePackages, ignoreSourceExclusion, ignorePackageExclusion);
         }
 
         public async Task<List<WingetPackageEntry>> GetSearchResults(string searchQuery, bool forceReload = false,
@@ -111,7 +111,10 @@ namespace WingetGUIInstaller.Services
             }
 
             // Ignore Packages already installed
-            return _searchResults.FindAll(r => !IsPackageInstalled(r) && !IsPackageExcuded(r, ignoreSourceExclusion, ignorePackageExclusion));
+            var exclusionContext = _exclusionsManager.CreatePackageExclusionContext();
+            return _searchResults.FindAll(r =>
+                !IsPackageInstalled(r) &&
+                !PackageExclusionFilter.ShouldExclude(r, exclusionContext, ignoreSourceExclusion, ignorePackageExclusion));
         }
 
         private async Task LoadInstalledPackageList()
@@ -167,31 +170,14 @@ namespace WingetGUIInstaller.Services
             return _installedPackages.Exists(p => string.Equals(p.Id, wingetPackageEntry.Id, StringComparison.InvariantCultureIgnoreCase));
         }
 
-        private bool IsPackageExcuded(WingetPackageEntry wingetPackageEntry, bool ignoreSourceExclusion, bool ignorePackageExclusion)
+        private List<WingetPackageEntry> FilterPackages(
+            List<WingetPackageEntry> packages,
+            bool ignoreSourceExclusion,
+            bool ignorePackageExclusion)
         {
-            if (!ignoreSourceExclusion)
-            {
-                // Filter packages with no source
-                if (_exclusionsManager.IgnoreEmptyPackageSourcesEnabled)
-                {
-                    return string.IsNullOrWhiteSpace(wingetPackageEntry.Source);
-                }
-
-                // Filter Ignored Sources
-                if (_exclusionsManager.ExcludedPackageSourcesEnabled)
-                {
-                    return _exclusionsManager.IsPackageSourceExcluded(wingetPackageEntry.Source);
-                }
-            }
-
-            // Filter Ignored Packages
-            if (!ignorePackageExclusion && _exclusionsManager.ExcludedPackagesEnabled &&
-                _exclusionsManager.IsPackageExcluded(wingetPackageEntry.Id))
-            {
-                return true;
-            }
-
-            return false;
+            var exclusionContext = _exclusionsManager.CreatePackageExclusionContext();
+            return packages.FindAll(package =>
+                !PackageExclusionFilter.ShouldExclude(package, exclusionContext, ignoreSourceExclusion, ignorePackageExclusion));
         }
 
         private static Dictionary<PackageFilterCriteria, string> ParseSearchQuery(string searchQuery, out string strippedQuery)

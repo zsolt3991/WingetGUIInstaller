@@ -23,11 +23,21 @@ namespace WingetGUIInstaller.Services
         public bool ExcludedPackagesEnabled => _configurationStore
             .GetValueOrDefault(ConfigurationPropertyKeys.ExcludedPackagesEnabled, ConfigurationPropertyKeys.ExcludedPackagesEnabledDefaultValue);
 
-        public bool IgnoreEmptyPackageSourcesEnabled => _configurationStore
-            .GetValueOrDefault(ConfigurationPropertyKeys.IgnoreEmptyPackageSources, ConfigurationPropertyKeys.IgnoreEmptyPackageSourcesDefaultValue);
+        public bool ExcludePackagesWithoutSourceEnabled => _configurationStore
+            .GetValueOrDefault(ConfigurationPropertyKeys.ExcludePackagesWithoutSource, ConfigurationPropertyKeys.ExcludePackagesWithoutSourceDefaultValue);
 
         public bool ExcludedPackageSourcesEnabled => _configurationStore
             .GetValueOrDefault(ConfigurationPropertyKeys.PackageSourceFilteringEnabled, ConfigurationPropertyKeys.PackageSourceFilteringEnabledDefaultValue);
+
+        internal PackageExclusionContext CreatePackageExclusionContext()
+        {
+            return new PackageExclusionContext(
+                ExcludePackagesWithoutSourceEnabled,
+                ExcludedPackageSourcesEnabled,
+                ExcludedPackagesEnabled,
+                source => IsPackageSourceExcluded(source, true),
+                packageId => IsPackageExcluded(packageId, true));
+        }
 
         public bool AddPackageExclusion(string exclusionId)
         {
