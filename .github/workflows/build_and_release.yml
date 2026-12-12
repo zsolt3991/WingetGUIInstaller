@@ -225,6 +225,7 @@ jobs:
       - build-app-packaged
       - build-app-unpackaged
     permissions:
+      actions: write
       contents: write
       packages: write
 
@@ -262,3 +263,15 @@ jobs:
             artifacts/velopack-*/**/*.zip
             artifacts/velopack-*/**/WingetGUIInstaller-${{ needs.prepare-version.outputs.vpk }}-win-*-full.nupkg
             artifacts/velopack-*/**/WingetGUIInstaller-${{ needs.prepare-version.outputs.vpk }}-win-*-delta.nupkg
+
+      - name: Delete uploaded Actions artifacts
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          gh api --paginate --jq '.artifacts[] | select(.name == "nuget-packages" or .name == "packaged-msix-x86" or .name == "packaged-msix-x64" or .name == "velopack-x86" or .name == "velopack-x64") | .id' \
+            "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts" |
+            while read -r artifact_id; do
+              gh api --method DELETE "repos/${GITHUB_REPOSITORY}/actions/artifacts/${artifact_id}"
+            done
