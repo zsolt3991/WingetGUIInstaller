@@ -27,7 +27,7 @@ public sealed partial class HomePage : Page
 
     public HomePageViewModel ViewModel { get; }
 
-    public void GoBack()
+    private void GoBack()
     {
         if (ContentFrame.CanGoBack)
         {
@@ -35,7 +35,7 @@ public sealed partial class HomePage : Page
         }
     }
 
-    public void ToggleNavigationPane()
+    private void ToggleNavigationPane()
     {
         NavView.IsPaneOpen = !NavView.IsPaneOpen;
     }
@@ -58,6 +58,14 @@ public sealed partial class HomePage : Page
         WeakReferenceMessenger.Default.Register<NavigationRequestedMessage>(this, (r, m) =>
         {
             DispatcherQueue.TryEnqueue(() => RequestTopLevelNavigation(m.Value));
+        });
+        WeakReferenceMessenger.Default.Register<NavigationPaneToggleRequestedMessage>(this, (r, m) =>
+        {
+            ToggleNavigationPane();
+        });
+        WeakReferenceMessenger.Default.Register<NavigationBackRequestedMessage>(this, (r, m) =>
+        {
+            GoBack();
         });
     }
 

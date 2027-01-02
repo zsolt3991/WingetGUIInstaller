@@ -12,7 +12,6 @@ using WingetGUIInstaller.Constants;
 using WingetGUIInstaller.Contracts;
 using WingetGUIInstaller.Enums;
 using WingetGUIInstaller.Messages;
-using WingetGUIInstaller.Pages;
 using WingetGUIInstaller.Utils;
 
 namespace WingetGUIInstaller;
@@ -33,6 +32,7 @@ public sealed partial class MainWindow : Window
         _themeListener = new ThemeListenerWithWindow(this);
         _navigationService = Ioc.Default.GetRequiredService<IMultiLevelNavigationService<NavigationItemKey>>();
         _applicationDataStorageHelper = Ioc.Default.GetRequiredService<ISettingsStorageHelper<string>>();
+        AppTitleBar.IsBackButtonEnabled = false;
         _navigationService.AddNavigationLevel(RootFrame);
         WeakReferenceMessenger.Default.Register<NavigationBackStateChangedMessage>(this, (recipient, message) =>
         {
@@ -68,6 +68,7 @@ public sealed partial class MainWindow : Window
 
         Closed += (sender, args) =>
         {
+            WeakReferenceMessenger.Default.UnregisterAll(this);
             RootFrame = null;
             _themeListener.Dispose();
             _navigationService.ClearNavigationStack();
@@ -76,18 +77,12 @@ public sealed partial class MainWindow : Window
 
     private void AppTitleBar_BackRequested(Microsoft.UI.Xaml.Controls.TitleBar sender, object args)
     {
-        if (RootFrame.Content is HomePage homePage)
-        {
-            homePage.GoBack();
-        }
+        WeakReferenceMessenger.Default.Send(new NavigationBackRequestedMessage());
     }
 
     private void AppTitleBar_PaneToggleRequested(Microsoft.UI.Xaml.Controls.TitleBar sender, object args)
     {
-        if (RootFrame.Content is HomePage homePage)
-        {
-            homePage.ToggleNavigationPane();
-        }
+        WeakReferenceMessenger.Default.Send(new NavigationPaneToggleRequestedMessage());
     }
 
     private ElementTheme UserTheme => (ElementTheme)_applicationDataStorageHelper
