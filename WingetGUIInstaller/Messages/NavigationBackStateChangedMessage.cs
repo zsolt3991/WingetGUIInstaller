@@ -1,11 +1,7 @@
-﻿using CommunityToolkit.Mvvm.Messaging.Messages;
+using CommunityToolkit.Mvvm.Messaging.Messages;
 
-namespace WingetGUIInstaller.Messages
+namespace WingetGUIInstaller.Messages;
+
+internal sealed class NavigationBackStateChangedMessage(bool canGoBack) : ValueChangedMessage<bool>(canGoBack)
 {
-    internal sealed class NavigationBackStateChangedMessage : ValueChangedMessage<bool>
-    {
-        public NavigationBackStateChangedMessage(bool canGoBack) : base(canGoBack)
-        {
-        }
-    }
 }

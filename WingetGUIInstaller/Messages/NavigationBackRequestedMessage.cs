@@ -1,7 +1,6 @@
-namespace WingetGUIInstaller.Messages
+namespace WingetGUIInstaller.Messages;
+
+internal sealed class NavigationBackRequestedMessage
 {
-    internal sealed class NavigationBackRequestedMessage
-    {
-    }
 }
 
