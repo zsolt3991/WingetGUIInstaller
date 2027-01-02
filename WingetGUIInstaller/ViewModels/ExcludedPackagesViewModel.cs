@@ -27,22 +27,22 @@ public sealed partial class ExcludedPackagesViewModel : ObservableObject
     private bool? _excludedPackagesEnabled;
 
     [ObservableProperty]
-    private bool _isLoading;
+    public partial bool IsLoading { get; set; }
 
     [ObservableProperty]
-    private string _loadingText;
+    public partial string LoadingText { get; set; }
 
     [ObservableProperty]
-    private string _filterExcludedPackagesText;
+    public partial string FilterExcludedPackagesText { get; set; }
 
     [ObservableProperty]
-    private string _filterExcludablePackagesText;
+    public partial string FilterExcludablePackagesText { get; set; }
 
     [ObservableProperty]
-    private AdvancedCollectionView _excludedPackagesCollection;
+    public partial AdvancedCollectionView ExcludedPackagesCollection { get; set; }
 
     [ObservableProperty]
-    private AdvancedCollectionView _excludablePackagesCollection;
+    public partial AdvancedCollectionView ExcludablePackagesCollection { get; set; }
 
     public ExcludedPackagesViewModel(ISettingsStorageHelper<string> configurationStore,
         PackageCache packageCache, DispatcherQueue dispatcherQueue, ExclusionsManager exclusionsManager)
@@ -51,13 +51,13 @@ public sealed partial class ExcludedPackagesViewModel : ObservableObject
         _packageCache = packageCache;
         _dispatcherQueue = dispatcherQueue;
         _exclusionsManager = exclusionsManager;
-        _loadingText = _resourceLoader.GetString("LoadingText");
+        LoadingText = _resourceLoader.GetString("LoadingText");
         _exclusions = new ObservableCollection<WingetPackageViewModel>();
         _excludables = new ObservableCollection<WingetPackageViewModel>();
-        _excludablePackagesCollection = new AdvancedCollectionView(_excludables, true);
-        _excludablePackagesCollection.ApplyDefaultPackageSort(_configurationStore);
-        _excludedPackagesCollection = new AdvancedCollectionView(_exclusions, true);
-        _excludedPackagesCollection.ApplyDefaultPackageSort(_configurationStore);
+        ExcludablePackagesCollection = new AdvancedCollectionView(_excludables, true);
+        ExcludablePackagesCollection.ApplyDefaultPackageSort(_configurationStore);
+        ExcludedPackagesCollection = new AdvancedCollectionView(_exclusions, true);
+        ExcludedPackagesCollection.ApplyDefaultPackageSort(_configurationStore);
         _ = LoadExcludedPackagesAsync();
     }
 

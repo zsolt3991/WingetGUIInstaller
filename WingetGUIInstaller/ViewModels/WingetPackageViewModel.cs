@@ -6,30 +6,30 @@ namespace WingetGUIInstaller.ViewModels;
 public sealed partial class WingetPackageViewModel : ObservableObject
 {
     [ObservableProperty]
-    private bool _isSelected;
+    public partial bool IsSelected { get; set; }
 
     [ObservableProperty]
-    private string _name;
+    public partial string Name { get; set; }
 
     [ObservableProperty]
-    private string _id;
+    public partial string Id { get; set; }
 
     [ObservableProperty]
-    private string _version;
+    public partial string Version { get; set; }
 
     [ObservableProperty]
-    private string _available;
+    public partial string Available { get; set; }
 
     [ObservableProperty]
-    private string _source;
+    public partial string Source { get; set; }
 
     public WingetPackageViewModel(WingetPackageEntry packageEntry)
     {
-        _available = packageEntry.Available;
-        _id = packageEntry.Id;
-        _name = packageEntry.Name;
-        _source = packageEntry.Source;
-        _version = packageEntry.Version;
-        _isSelected = false;
+        Available = packageEntry.Available;
+        Id = packageEntry.Id;
+        Name = packageEntry.Name;
+        Source = packageEntry.Source;
+        Version = packageEntry.Version;
+        IsSelected = false;
     }
 }

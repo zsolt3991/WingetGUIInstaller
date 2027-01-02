@@ -18,7 +18,7 @@ public sealed partial class ConsolePageViewModel : ObservableObject
     private readonly ConsoleOutputCache _cache;
     private readonly ICommandExecutor _commandExecutor;
     [ObservableProperty]
-    private string _commandLine;
+    public partial string CommandLine { get; set; }
 
     public ConsolePageViewModel(DispatcherQueue dispatcherQueue, ConsoleOutputCache cache, ICommandExecutor commandExecutor)
     {

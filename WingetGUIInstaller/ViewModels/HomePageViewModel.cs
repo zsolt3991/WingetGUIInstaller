@@ -19,16 +19,16 @@ public sealed partial class HomePageViewModel : ObservableObject
     private readonly ILogger<HomePageViewModel> _logger;
 
     [ObservableProperty]
-    private bool _isAdvancedModeEnabled;
+    public partial bool IsAdvancedModeEnabled { get; set; }
 
     [ObservableProperty]
-    private bool _isNavigationAllowed;
+    public partial bool IsNavigationAllowed { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsUpdateAvailable))]
     [NotifyPropertyChangedFor(nameof(UpdateChangeLog))]
     [NotifyPropertyChangedFor(nameof(UpdateVersion))]
-    private IUpdateResponse _update;
+    public partial IUpdateResponse Update { get; set; }
 
     public HomePageViewModel(ISettingsStorageHelper<string> configurationStore, DispatcherQueue dispatcherQueue,
         IUpdateService updateService, ILogger<HomePageViewModel> logger)
@@ -37,7 +37,7 @@ public sealed partial class HomePageViewModel : ObservableObject
         _dispatcherQueue = dispatcherQueue;
         _updateService = updateService ?? throw new ArgumentNullException(nameof(updateService));
         _logger = logger;
-        _isNavigationAllowed = true;
+        IsNavigationAllowed = true;
 
         WeakReferenceMessenger.Default.Register<ConsoleEnabledChangeMessage>(this, (r, m) =>
         {

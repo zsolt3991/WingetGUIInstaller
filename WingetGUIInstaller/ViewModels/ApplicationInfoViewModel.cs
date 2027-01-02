@@ -21,7 +21,7 @@ public sealed partial class ApplicationInfoViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(WingetInstalled))]
-    private Version _installedWingetVersion;
+    public partial Version InstalledWingetVersion { get; set; }
 
     public ApplicationInfoViewModel(DispatcherQueue dispatcherQueue, ICommandExecutor commandExecutor)
     {

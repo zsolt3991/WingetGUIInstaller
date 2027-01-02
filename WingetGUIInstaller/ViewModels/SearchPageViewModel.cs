@@ -38,34 +38,34 @@ public sealed partial class SearchPageViewModel : ObservableObject,
     private readonly ResourceLoader _resourceLoader = ResourceLoader.GetForViewIndependentUse();
 
     [ObservableProperty]
-    private bool _isLoading;
+    public partial bool IsLoading { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SearchQueryValid))]
     [NotifyCanExecuteChangedFor(nameof(SearchPackagesCommand))]
-    private string _searchQuery;
+    public partial string SearchQuery { get; set; }
 
     [ObservableProperty]
-    private string _loadingText;
+    public partial string LoadingText { get; set; }
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ViewPackageDetailsCommand))]
-    private bool _detailsAvailable;
+    public partial bool DetailsAvailable { get; set; }
 
     [ObservableProperty]
-    private bool _detailsLoading;
+    public partial bool DetailsLoading { get; set; }
 
     [ObservableProperty]
-    private AdvancedCollectionView _packagesView;
+    public partial AdvancedCollectionView PackagesView { get; set; }
 
     [ObservableProperty]
-    private PackageDetailsViewModel _selectedPackageDetails;
+    public partial PackageDetailsViewModel SelectedPackageDetails { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SelectedCount))]
     [NotifyPropertyChangedFor(nameof(CanInstallSelected))]
     [NotifyCanExecuteChangedFor(nameof(InstallSelectedPackagesCommand))]
-    private WingetPackageViewModel _selectedPackage;
+    public partial WingetPackageViewModel SelectedPackage { get; set; }
 
     public SearchPageViewModel(DispatcherQueue dispatcherQueue, ToastNotificationManager notificationManager,
         PackageCache packageCache, PackageManager packageManager, INavigationService<NavigationItemKey> navigationService,

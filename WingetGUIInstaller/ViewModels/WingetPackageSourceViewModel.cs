@@ -6,21 +6,21 @@ namespace WingetGUIInstaller.ViewModels;
 public sealed partial class WingetPackageSourceViewModel : ObservableObject
 {
     [ObservableProperty]
-    private bool _isSelected;
+    public partial bool IsSelected { get; set; }
 
     [ObservableProperty]
-    private string _name;
+    public partial string Name { get; set; }
 
     [ObservableProperty]
-    private string _argument;
+    public partial string Argument { get; set; }
 
     [ObservableProperty]
-    private bool _isEnabled;
+    public partial bool IsEnabled { get; set; }
 
     public WingetPackageSourceViewModel(WingetPackageSource packageSource, bool isEnabled = false)
     {
-        _name = packageSource.Name;
-        _argument = packageSource.Argument;
-        _isEnabled = isEnabled;
+        Name = packageSource.Name;
+        Argument = packageSource.Argument;
+        IsEnabled = isEnabled;
     }
 }

@@ -7,29 +7,29 @@ namespace WingetGUIInstaller.ViewModels;
 public sealed partial class RecommendedItemViewModel : ObservableObject
 {
     [ObservableProperty]
-    private string _name;
+    public partial string Name { get; set; }
 
     [ObservableProperty]
-    private string _id;
+    public partial string Id { get; set; }
 
     [ObservableProperty]
-    private RecommendationGroupType _group;
+    public partial RecommendationGroupType Group { get; set; }
 
     [ObservableProperty]
-    private bool _isInstalled;
+    public partial bool IsInstalled { get; set; }
 
     [ObservableProperty]
-    private bool _isSelected;
+    public partial bool IsSelected { get; set; }
 
     [ObservableProperty]
-    private bool _hasUpdate;
+    public partial bool HasUpdate { get; set; }
 
     public RecommendedItemViewModel(RecommendedItem recommendedItem)
     {
-        _name = recommendedItem.Name;
-        _id = recommendedItem.Id;
-        _group = recommendedItem.Group;
-        _isInstalled = false;
-        _isSelected = false;
+        Name = recommendedItem.Name;
+        Id = recommendedItem.Id;
+        Group = recommendedItem.Group;
+        IsInstalled = false;
+        IsSelected = false;
     }
 }

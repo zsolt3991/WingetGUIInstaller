@@ -17,37 +17,37 @@ public sealed partial class ImportExportPageViewModel : ObservableObject
     private readonly ResourceLoader _resourceLoader = ResourceLoader.GetForViewIndependentUse();
 
     [ObservableProperty]
-    private bool _isLoading;
+    public partial bool IsLoading { get; set; }
 
     [ObservableProperty]
-    private string _loadingText;
+    public partial string LoadingText { get; set; }
 
     [ObservableProperty]
-    private string _selectedSourceName;
+    public partial string SelectedSourceName { get; set; }
 
     [ObservableProperty]
-    private bool _exportVersions;
+    public partial bool ExportVersions { get; set; }
 
     [ObservableProperty]
-    private bool _importVersions;
+    public partial bool ImportVersions { get; set; }
 
     [ObservableProperty]
-    private bool _ignoreMissing;
+    public partial bool IgnoreMissing { get; set; }
 
     [ObservableProperty]
-    private IReadOnlyList<string> _packageSources;
+    public partial IReadOnlyList<string> PackageSources { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ImportFileText))]
     [NotifyPropertyChangedFor(nameof(CanImport))]
     [NotifyCanExecuteChangedFor(nameof(ImportPackageListCommand))]
-    private StorageFile _importFile;
+    public partial StorageFile ImportFile { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ExportFileText))]
     [NotifyPropertyChangedFor(nameof(CanExport))]
     [NotifyCanExecuteChangedFor(nameof(ExportPackageListCommand))]
-    private StorageFile _exportFile;
+    public partial StorageFile ExportFile { get; set; }
 
     public ImportExportPageViewModel(DispatcherQueue dispatcherQueue, PackageManager packageManager,
         PackageSourceCache packageSourceCache)

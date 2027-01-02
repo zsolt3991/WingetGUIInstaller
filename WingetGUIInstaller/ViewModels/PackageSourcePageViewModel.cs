@@ -30,25 +30,25 @@ public sealed partial class PackageSourcePageViewModel : ObservableObject
     private bool? _packageSourceFilteringEnabled;
 
     [ObservableProperty]
-    private AdvancedCollectionView _packageSourcesView;
+    public partial AdvancedCollectionView PackageSourcesView { get; set; }
 
     [ObservableProperty]
-    private string _newPackageSourceName;
+    public partial string NewPackageSourceName { get; set; }
 
     [ObservableProperty]
-    private string _newPackageSourceUrl;
+    public partial string NewPackageSourceUrl { get; set; }
 
     [ObservableProperty]
-    private string _filterText;
+    public partial string FilterText { get; set; }
 
     [ObservableProperty]
-    private bool _isLoading;
+    public partial bool IsLoading { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SelectedCount))]
     [NotifyPropertyChangedFor(nameof(IsSomethingSelected))]
     [NotifyCanExecuteChangedFor(nameof(RemoveSelectedPackageSourcesCommand))]
-    private WingetPackageSourceViewModel _selectedSource;
+    public partial WingetPackageSourceViewModel SelectedSource { get; set; }
 
     public PackageSourcePageViewModel(DispatcherQueue dispatcherQueue, PackageSourceManager packageSourceManager,
         PackageSourceCache packageSourceCache, ExclusionsManager exclusionsManager,

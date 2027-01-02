@@ -40,32 +40,32 @@ public sealed partial class UpgradePageViewModel : ObservableObject,
     private readonly ResourceLoader _resourceLoader = ResourceLoader.GetForViewIndependentUse();
 
     [ObservableProperty]
-    private bool _isLoading;
+    public partial bool IsLoading { get; set; }
 
     [ObservableProperty]
-    private string _filterText;
+    public partial string FilterText { get; set; }
 
     [ObservableProperty]
-    private string _loadingText;
+    public partial string LoadingText { get; set; }
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ViewPackageDetailsCommand))]
-    private bool _detailsAvailable;
+    public partial bool DetailsAvailable { get; set; }
 
     [ObservableProperty]
-    private bool _detailsLoading;
+    public partial bool DetailsLoading { get; set; }
 
     [ObservableProperty]
-    private AdvancedCollectionView _packagesView;
+    public partial AdvancedCollectionView PackagesView { get; set; }
 
     [ObservableProperty]
-    private PackageDetailsViewModel _selectedPackageDetails;
+    public partial PackageDetailsViewModel SelectedPackageDetails { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SelectedCount))]
     [NotifyPropertyChangedFor(nameof(CanUpgradeSelected))]
     [NotifyCanExecuteChangedFor(nameof(UpgradeSelectedPackagesCommand))]
-    private WingetPackageViewModel _selectedPackage;
+    public partial WingetPackageViewModel SelectedPackage { get; set; }
 
     public UpgradePageViewModel(DispatcherQueue dispatcherQueue, PackageCache packageCache, PackageManager packageManager,
         ToastNotificationManager notificationManager, INavigationService<NavigationItemKey> navigationService,

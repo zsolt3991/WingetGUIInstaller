@@ -27,16 +27,16 @@ internal sealed partial class PackageDetailsPageViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(IsInstallSupported))]
     [NotifyPropertyChangedFor(nameof(IsUpdateSupported))]
     [NotifyPropertyChangedFor(nameof(IsUninstallSupported))]
-    private AvailableOperation _availableOperation;
+    public partial AvailableOperation AvailableOperation { get; set; }
 
     [ObservableProperty]
-    private string _loadingText;
+    public partial string LoadingText { get; set; }
 
     [ObservableProperty]
-    private bool _isLoading;
+    public partial bool IsLoading { get; set; }
 
     [ObservableProperty]
-    private PackageDetailsViewModel _packageDetails;
+    public partial PackageDetailsViewModel PackageDetails { get; set; }
 
     public PackageDetailsPageViewModel(PackageManager packageManager, DispatcherQueue dispatcherQueue,
         ToastNotificationManager toastNotificationManager, PackageDetailsCache packageDetailsCache,

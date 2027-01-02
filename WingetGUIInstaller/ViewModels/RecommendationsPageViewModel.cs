@@ -38,13 +38,13 @@ public sealed partial class RecommendationsPageViewModel : ObservableObject, INa
     private readonly ResourceLoader _resourceLoader = ResourceLoader.GetForViewIndependentUse();
 
     [ObservableProperty]
-    private string _loadingText;
+    public partial string LoadingText { get; set; }
 
     [ObservableProperty]
-    private bool _isLoading;
+    public partial bool IsLoading { get; set; }
 
     [ObservableProperty]
-    private ObservableCollection<RecommendedItemsGroup> _recommendedItems;
+    public partial ObservableCollection<RecommendedItemsGroup> RecommendedItems { get; set; }
 
     public RecommendationsPageViewModel(DispatcherQueue dispatcherQueue,
         PackageCache packageCache, PackageManager packageManager, ToastNotificationManager notificationManager)

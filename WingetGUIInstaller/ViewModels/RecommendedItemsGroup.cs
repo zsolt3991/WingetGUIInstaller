@@ -12,7 +12,7 @@ public sealed partial class RecommendedItemsGroup : ObservableObject, IGrouping<
     private readonly RecommendationGroupType _key;
 
     [ObservableProperty]
-    private bool _isSelected;
+    public partial bool IsSelected { get; set; }
 
     public RecommendedItemsGroup(RecommendationGroupType key, IEnumerable<RecommendedItemViewModel> items)
     {

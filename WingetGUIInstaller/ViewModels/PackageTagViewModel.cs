@@ -11,11 +11,11 @@ public partial class PackageTagViewModel : ObservableObject
     private readonly INavigationService<NavigationItemKey> _navigationService;
 
     [ObservableProperty]
-    private string _tagName;
+    public partial string TagName { get; set; }
 
     public PackageTagViewModel(string tag, INavigationService<NavigationItemKey> navigationService)
     {
-        _tagName = tag;
+        TagName = tag;
         _navigationService = navigationService;
     }
 

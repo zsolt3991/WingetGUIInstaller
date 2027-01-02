@@ -40,23 +40,23 @@ public sealed partial class ListPageViewModel : ObservableObject,
     private readonly ResourceLoader _resourceLoader = ResourceLoader.GetForViewIndependentUse();
 
     [ObservableProperty]
-    private bool _isLoading;
+    public partial bool IsLoading { get; set; }
 
     [ObservableProperty]
-    private string _filterText;
+    public partial string FilterText { get; set; }
 
     [ObservableProperty]
-    private string _loadingText;
+    public partial string LoadingText { get; set; }
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ViewPackageDetailsCommand))]
-    private bool _detailsAvailable;
+    public partial bool DetailsAvailable { get; set; }
 
     [ObservableProperty]
-    private bool _detailsLoading;
+    public partial bool DetailsLoading { get; set; }
 
     [ObservableProperty]
-    private AdvancedCollectionView _packagesView;
+    public partial AdvancedCollectionView PackagesView { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SelectedCount))]
@@ -64,10 +64,10 @@ public sealed partial class ListPageViewModel : ObservableObject,
     [NotifyPropertyChangedFor(nameof(IsSelectionUpgradable))]
     [NotifyCanExecuteChangedFor(nameof(UpgradePackagesCommand))]
     [NotifyCanExecuteChangedFor(nameof(UninstallPackagesCommand))]
-    private WingetPackageViewModel _selectedPackage;
+    public partial WingetPackageViewModel SelectedPackage { get; set; }
 
     [ObservableProperty]
-    private PackageDetailsViewModel _selectedPackageDetails;
+    public partial PackageDetailsViewModel SelectedPackageDetails { get; set; }
 
     public ListPageViewModel(DispatcherQueue dispatcherQueue,
         PackageCache packageCache, PackageManager packageManager, ToastNotificationManager notificationManager,
