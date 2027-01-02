@@ -1,12 +1,8 @@
 using CommunityToolkit.Mvvm.Messaging.Messages;
 using WingetGUIInstaller.Enums;
 
-namespace WingetGUIInstaller.Messages
+namespace WingetGUIInstaller.Messages;
+
+internal sealed class DefaultSortColumnChangedMessage(PackageSortColumn value) : ValueChangedMessage<PackageSortColumn>(value)
 {
-    internal sealed class DefaultSortColumnChangedMessage : ValueChangedMessage<PackageSortColumn>
-    {
-        public DefaultSortColumnChangedMessage(PackageSortColumn value) : base(value)
-        {
-        }
-    }
 }

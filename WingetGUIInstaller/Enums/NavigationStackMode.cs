@@ -1,9 +1,8 @@
-﻿namespace WingetGUIInstaller.Enums
+namespace WingetGUIInstaller.Enums;
+
+public enum NavigationStackMode
 {
-    public enum NavigationStackMode
-    {
-        Add,
-        Skip,
-        Clear,
-    }
+    Add,
+    Skip,
+    Clear,
 }

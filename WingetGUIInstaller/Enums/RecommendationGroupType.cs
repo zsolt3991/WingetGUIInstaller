@@ -1,16 +1,15 @@
-﻿using System.Runtime.Serialization;
+using System.Runtime.Serialization;
 
-namespace WingetGUIInstaller.Enums
+namespace WingetGUIInstaller.Enums;
+
+public enum RecommendationGroupType
 {
-    public enum RecommendationGroupType
-    {
-        [EnumMember(Value = "Basic Utilities")]
-        BasicUtilities,
-        Development,
-        Productivity,
-        Gaming,
-        Graphics,
-        [EnumMember(Value = "AI Tools")]
-        AiTools
-    }
+    [EnumMember(Value = "Basic Utilities")]
+    BasicUtilities,
+    Development,
+    Productivity,
+    Gaming,
+    Graphics,
+    [EnumMember(Value = "AI Tools")]
+    AiTools
 }

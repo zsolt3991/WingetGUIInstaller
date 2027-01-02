@@ -1,17 +1,13 @@
-﻿using CommunityToolkit.Helpers;
+using System.Collections.ObjectModel;
+using System.Collections.Specialized;
+using System.ComponentModel;
+using CommunityToolkit.Helpers;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using CommunityToolkit.WinUI.Collections;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml.Navigation;
-using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Collections.Specialized;
-using System.ComponentModel;
-using System.Linq;
-using System.Threading.Tasks;
 using Windows.ApplicationModel.Resources;
 using WingetGUIInstaller.Contracts;
 using WingetGUIInstaller.Enums;
@@ -20,308 +16,307 @@ using WingetGUIInstaller.Models;
 using WingetGUIInstaller.Services;
 using WingetGUIInstaller.Utils;
 using WingetHelper.Enums;
+using WingetHelper.Models;
 
-namespace WingetGUIInstaller.ViewModels
+namespace WingetGUIInstaller.ViewModels;
+
+public sealed partial class SearchPageViewModel : ObservableObject,
+    IRecipient<FilterSourcesListUpdatedMessage>,
+    IRecipient<FilterSourcesStatusChangedMessage>,
+    IRecipient<IgnoreEmptySourcesStatusChangedMessage>,
+    INavigationAware
 {
-    public sealed partial class SearchPageViewModel : ObservableObject,
-        IRecipient<FilterSourcesListUpdatedMessage>,
-        IRecipient<FilterSourcesStatusChangedMessage>,
-        IRecipient<IgnoreEmptySourcesStatusChangedMessage>,
-        INavigationAware
+    private readonly DispatcherQueue _dispatcherQueue;
+    private readonly ToastNotificationManager _notificationManager;
+    private readonly PackageCache _packageCache;
+    private readonly PackageManager _packageManager;
+    private readonly INavigationService<NavigationItemKey> _navigationService;
+    private readonly PackageDetailsCache _packageDetailsCache;
+    private readonly IPackageDetailsViewModelFactory _packageDetailsViewModelFactory;
+    private readonly ISettingsStorageHelper<string> _configurationStore;
+    private readonly ObservableCollection<WingetPackageViewModel> _packages;
+    private readonly ResourceLoader _resourceLoader = ResourceLoader.GetForViewIndependentUse();
+
+    [ObservableProperty]
+    public partial bool IsLoading { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SearchQueryValid))]
+    [NotifyCanExecuteChangedFor(nameof(SearchPackagesCommand))]
+    public partial string SearchQuery { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string LoadingText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ViewPackageDetailsCommand))]
+    public partial bool DetailsAvailable { get; set; }
+
+    [ObservableProperty]
+    public partial bool DetailsLoading { get; set; }
+
+    [ObservableProperty]
+    public partial AdvancedCollectionView PackagesView { get; set; }
+
+    [ObservableProperty]
+    public partial PackageDetailsViewModel? SelectedPackageDetails { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SelectedCount))]
+    [NotifyPropertyChangedFor(nameof(CanInstallSelected))]
+    [NotifyCanExecuteChangedFor(nameof(InstallSelectedPackagesCommand))]
+    public partial WingetPackageViewModel? SelectedPackage { get; set; }
+
+    public SearchPageViewModel(DispatcherQueue dispatcherQueue, ToastNotificationManager notificationManager,
+        PackageCache packageCache, PackageManager packageManager, INavigationService<NavigationItemKey> navigationService,
+        PackageDetailsCache packageDetailsCache, IPackageDetailsViewModelFactory packageDetailsViewModelFactory,
+        ISettingsStorageHelper<string> configurationStore)
     {
-        private readonly DispatcherQueue _dispatcherQueue;
-        private readonly ToastNotificationManager _notificationManager;
-        private readonly PackageCache _packageCache;
-        private readonly PackageManager _packageManager;
-        private readonly INavigationService<NavigationItemKey> _navigationService;
-        private readonly PackageDetailsCache _packageDetailsCache;
-        private readonly IPackageDetailsViewModelFactory _packageDetailsViewModelFactory;
-        private readonly ISettingsStorageHelper<string> _configurationStore;
-        private readonly ObservableCollection<WingetPackageViewModel> _packages;
-        private readonly ResourceLoader _resourceLoader = ResourceLoader.GetForViewIndependentUse();
+        _dispatcherQueue = dispatcherQueue;
+        _packageCache = packageCache;
+        _packageManager = packageManager;
+        _notificationManager = notificationManager;
+        _navigationService = navigationService;
+        _packageDetailsCache = packageDetailsCache;
+        _packageDetailsViewModelFactory = packageDetailsViewModelFactory;
+        _configurationStore = configurationStore;
+        _packages = [];
+        _notificationManager = notificationManager;
+        _packages.CollectionChanged += Packages_CollectionChanged;
+        PackagesView = new AdvancedCollectionView(_packages, true);
+        PackagesView.ApplyDefaultPackageSort(_configurationStore);
+        WeakReferenceMessenger.Default.RegisterAll(this);
+    }
 
-        [ObservableProperty]
-        private bool _isLoading;
+    public int SelectedCount => _packages.Any(p => p.IsSelected) ?
+        _packages.Count(p => p.IsSelected) : SelectedPackage != default ? 1 : 0;
 
-        [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(SearchQueryValid))]
-        [NotifyCanExecuteChangedFor(nameof(SearchPackagesCommand))]
-        private string _searchQuery;
+    public bool CanInstallAll => _packages.Count > 0;
 
-        [ObservableProperty]
-        private string _loadingText;
+    public bool CanInstallSelected => SelectedCount > 0;
 
-        [ObservableProperty]
-        [NotifyCanExecuteChangedFor(nameof(ViewPackageDetailsCommand))]
-        private bool _detailsAvailable;
+    public bool SearchQueryValid => !string.IsNullOrWhiteSpace(SearchQuery);
 
-        [ObservableProperty]
-        private bool _detailsLoading;
-
-        [ObservableProperty]
-        private AdvancedCollectionView _packagesView;
-
-        [ObservableProperty]
-        private PackageDetailsViewModel _selectedPackageDetails;
-
-        [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(SelectedCount))]
-        [NotifyPropertyChangedFor(nameof(CanInstallSelected))]
-        [NotifyCanExecuteChangedFor(nameof(InstallSelectedPackagesCommand))]
-        private WingetPackageViewModel _selectedPackage;
-
-        public SearchPageViewModel(DispatcherQueue dispatcherQueue, ToastNotificationManager notificationManager,
-            PackageCache packageCache, PackageManager packageManager, INavigationService<NavigationItemKey> navigationService,
-            PackageDetailsCache packageDetailsCache, IPackageDetailsViewModelFactory packageDetailsViewModelFactory,
-            ISettingsStorageHelper<string> configurationStore)
+    [RelayCommand(CanExecute = nameof(DetailsAvailable))]
+    private void ViewPackageDetails(string packageId)
+    {
+        _navigationService.Navigate(NavigationItemKey.PackageDetails, args: new PackageDetailsNavigationArgs
         {
-            _dispatcherQueue = dispatcherQueue;
-            _packageCache = packageCache;
-            _packageManager = packageManager;
-            _notificationManager = notificationManager;
-            _navigationService = navigationService;
-            _packageDetailsCache = packageDetailsCache;
-            _packageDetailsViewModelFactory = packageDetailsViewModelFactory;
-            _configurationStore = configurationStore;
-            _packages = new ObservableCollection<WingetPackageViewModel>();
-            _notificationManager = notificationManager;
-            _packages.CollectionChanged += Packages_CollectionChanged;
-            PackagesView = new AdvancedCollectionView(_packages, true);
-            PackagesView.ApplyDefaultPackageSort(_configurationStore);
-            WeakReferenceMessenger.Default.RegisterAll(this);
-        }
+            PackageId = packageId,
+            AvailableOperation = AvailableOperation.Install
+        });
+    }
 
-        public int SelectedCount => _packages.Any(p => p.IsSelected) ?
-            _packages.Count(p => p.IsSelected) : SelectedPackage != default ? 1 : 0;
+    [RelayCommand(CanExecute = nameof(CanInstallSelected))]
+    private async Task InstallSelectedPackages()
+    {
+        BackroundTaskUtils.RunInBackground(() => InstallPackagesAsync(GetSelectedPackageIds()));
+    }
 
-        public bool CanInstallAll => _packages.Any();
+    [RelayCommand(CanExecute = nameof(CanInstallAll))]
+    private async Task InstallAllPackages()
+    {
+        BackroundTaskUtils.RunInBackground(() => InstallPackagesAsync(_packages.Select(p => p.Id)));
+    }
 
-        public bool CanInstallSelected => SelectedCount > 0;
+    [RelayCommand(CanExecute = nameof(SearchQueryValid))]
+    private async Task SearchPackagesAsync()
+    {
+        BackroundTaskUtils.RunInBackground(() => SerchPackagesAsync(SearchQuery, false));
+    }
 
-        public bool SearchQueryValid => !string.IsNullOrWhiteSpace(SearchQuery);
+    partial void OnSelectedPackageChanged(WingetPackageViewModel? value)
+    {
+        BackroundTaskUtils.RunInBackground(() => FetchPackageDetailsAsync(value));
+    }
 
-        [RelayCommand(CanExecute = nameof(DetailsAvailable))]
-        private void ViewPackageDetails(string packageId)
+    private async Task SerchPackagesAsync(string searchQuery, bool refreshInstalled = false)
+    {
+        if (SearchQueryValid)
         {
-            _navigationService.Navigate(NavigationItemKey.PackageDetails, args: new PackageDetailsNavigationArgs
+            _dispatcherQueue.TryEnqueue(() =>
             {
-                PackageId = packageId,
-                AvailableOperation = AvailableOperation.Install
+                _packages.Clear();
+                LoadingText = _resourceLoader.GetString("LoadingText");
+                IsLoading = true;
             });
-        }
 
-        [RelayCommand(CanExecute = nameof(CanInstallSelected))]
-        private async Task InstallSelectedPackages()
-        {
-            BackroundTaskUtils.RunInBackground(() => InstallPackagesAsync(GetSelectedPackageIds()));
-        }
+            List<WingetPackageEntry> searchResults = await _packageCache.GetSearchResults(searchQuery, refreshInstalled);
 
-        [RelayCommand(CanExecute = nameof(CanInstallAll))]
-        private async Task InstallAllPackages()
-        {
-            BackroundTaskUtils.RunInBackground(() => InstallPackagesAsync(_packages.Select(p => p.Id)));
-        }
-
-        [RelayCommand(CanExecute = nameof(SearchQueryValid))]
-        private async Task SearchPackagesAsync()
-        {
-            BackroundTaskUtils.RunInBackground(() => SerchPackagesAsync(SearchQuery, false));
-        }
-
-        partial void OnSelectedPackageChanged(WingetPackageViewModel value)
-        {
-            BackroundTaskUtils.RunInBackground(() => FetchPackageDetailsAsync(value));
-        }
-
-        private async Task SerchPackagesAsync(string searchQuery, bool refreshInstalled = false)
-        {
-            if (SearchQueryValid)
+            foreach (WingetPackageEntry entry in searchResults)
             {
-                _dispatcherQueue.TryEnqueue(() =>
-                {
-                    _packages.Clear();
-                    LoadingText = _resourceLoader.GetString("LoadingText");
-                    IsLoading = true;
-                });
-
-                var searchResults = await _packageCache.GetSearchResults(searchQuery, refreshInstalled);
-
-                foreach (var entry in searchResults)
-                {
-                    _dispatcherQueue.TryEnqueue(() => _packages.Add(new WingetPackageViewModel(entry)));
-                }
-                _dispatcherQueue.TryEnqueue(() => IsLoading = false);
+                _dispatcherQueue.TryEnqueue(() => _packages.Add(new WingetPackageViewModel(entry)));
             }
-        }
-
-        private async Task InstallPackagesAsync(IEnumerable<string> packageIds)
-        {
-            _dispatcherQueue.TryEnqueue(() => IsLoading = true);
-            WeakReferenceMessenger.Default.Send(new TopLevelNavigationAllowedMessage(false));
-
-            var successfulInstalls = 0;
-            foreach (var id in packageIds)
-            {
-
-                var installresult = await _packageManager.InstallPacakge(id, OnPackageInstallProgress);
-                if (installresult)
-                {
-                    successfulInstalls++;
-                }
-            }
-
-            if (packageIds.Any())
-            {
-                _notificationManager.ShowBatchPackageOperationStatus(
-                    InstallOperation.Install, packageIds.Count(), successfulInstalls);
-            }
-
             _dispatcherQueue.TryEnqueue(() => IsLoading = false);
-            WeakReferenceMessenger.Default.Send(new TopLevelNavigationAllowedMessage(true));
-            await SerchPackagesAsync(SearchQuery, true);
+        }
+    }
+
+    private async Task InstallPackagesAsync(IEnumerable<string> packageIds)
+    {
+        _dispatcherQueue.TryEnqueue(() => IsLoading = true);
+        WeakReferenceMessenger.Default.Send(new TopLevelNavigationAllowedMessage(false));
+
+        int successfulInstalls = 0;
+        foreach (string id in packageIds)
+        {
+
+            bool installresult = await _packageManager.InstallPacakge(id, OnPackageInstallProgress);
+            if (installresult)
+            {
+                successfulInstalls++;
+            }
         }
 
-        private async Task FetchPackageDetailsAsync(WingetPackageViewModel value)
+        if (packageIds.Any())
         {
-            // Clear the details if value is null
-            if (value == default)
-            {
-                _dispatcherQueue.TryEnqueue(() =>
-                {
-                    DetailsAvailable = false;
-                    DetailsLoading = false;
-                });
-                return;
-            }
+            _notificationManager.ShowBatchPackageOperationStatus(
+                InstallOperation.Install, packageIds.Count(), successfulInstalls);
+        }
 
-            // Clear the displayed details on multiple items being selected
-            if (_packages.Any(p => p.IsSelected && p.Id != value.Id))
-            {
-                _dispatcherQueue.TryEnqueue(() =>
-                {
-                    DetailsAvailable = false;
-                    DetailsLoading = false;
-                });
-                return;
-            }
+        _dispatcherQueue.TryEnqueue(() => IsLoading = false);
+        WeakReferenceMessenger.Default.Send(new TopLevelNavigationAllowedMessage(true));
+        await SerchPackagesAsync(SearchQuery, true);
+    }
 
+    private async Task FetchPackageDetailsAsync(WingetPackageViewModel? value)
+    {
+        if (value is null)
+        {
             _dispatcherQueue.TryEnqueue(() =>
             {
                 DetailsAvailable = false;
-                DetailsLoading = true;
+                DetailsLoading = false;
             });
-
-            var details = await _packageDetailsCache.GetPackageDetails(value.Id);
-            if (details != default)
-            {
-                _dispatcherQueue.TryEnqueue(() =>
-                {
-                    SelectedPackageDetails = _packageDetailsViewModelFactory.GetPackageDetailsViewModel(details);
-                    DetailsAvailable = true;
-                    DetailsLoading = false;
-                });
-            }
-            else
-            {
-                _dispatcherQueue.TryEnqueue(() => DetailsLoading = false);
-            }
+            return;
         }
 
-        private void OnPackageInstallProgress(WingetProcessState progess)
+        // Clear the displayed details on multiple items being selected
+        if (_packages.Any(p => p.IsSelected && p.Id != value.Id))
         {
-            _dispatcherQueue.TryEnqueue(() => LoadingText = _resourceLoader.GetString(progess.GetResourceKey()));
+            _dispatcherQueue.TryEnqueue(() =>
+            {
+                DetailsAvailable = false;
+                DetailsLoading = false;
+            });
+            return;
         }
 
-        private void Packages_CollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
+        _dispatcherQueue.TryEnqueue(() =>
         {
-            if (e.Action == NotifyCollectionChangedAction.Add && e.NewItems != default)
+            DetailsAvailable = false;
+            DetailsLoading = true;
+        });
+
+        WingetPackageDetails? details = await _packageDetailsCache.GetPackageDetails(value.Id);
+        if (details is not null)
+        {
+            _dispatcherQueue.TryEnqueue(() =>
             {
-                foreach (var item in e.NewItems)
+                SelectedPackageDetails = _packageDetailsViewModelFactory.GetPackageDetailsViewModel(details);
+                DetailsAvailable = true;
+                DetailsLoading = false;
+            });
+        }
+        else
+        {
+            _dispatcherQueue.TryEnqueue(() => DetailsLoading = false);
+        }
+    }
+
+    private void OnPackageInstallProgress(WingetProcessState progess)
+    {
+        _dispatcherQueue.TryEnqueue(() => LoadingText = _resourceLoader.GetString(progess.GetResourceKey()));
+    }
+
+    private void Packages_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (e.Action == NotifyCollectionChangedAction.Add && e.NewItems != default)
+        {
+            foreach (object item in e.NewItems)
+            {
+                if (item is WingetPackageViewModel packageViewModel)
                 {
-                    if (item is WingetPackageViewModel packageViewModel)
-                    {
-                        packageViewModel.PropertyChanged += OnPackagePropertyChanged;
-                    }
+                    packageViewModel.PropertyChanged += OnPackagePropertyChanged;
                 }
             }
+        }
 
-            if ((e.Action == NotifyCollectionChangedAction.Remove || e.Action == NotifyCollectionChangedAction.Replace) && e.OldItems != default)
+        if ((e.Action == NotifyCollectionChangedAction.Remove || e.Action == NotifyCollectionChangedAction.Replace) && e.OldItems != default)
+        {
+            foreach (object item in e.OldItems)
             {
-                foreach (var item in e.OldItems)
+                if (item is WingetPackageViewModel packageViewModel)
                 {
-                    if (item is WingetPackageViewModel packageViewModel)
-                    {
-                        packageViewModel.PropertyChanged -= OnPackagePropertyChanged;
-                    }
+                    packageViewModel.PropertyChanged -= OnPackagePropertyChanged;
                 }
             }
-
-            OnPropertyChanged(nameof(SelectedCount));
-            OnPropertyChanged(nameof(CanInstallSelected));
-            OnPropertyChanged(nameof(CanInstallAll));
-            InstallSelectedPackagesCommand.NotifyCanExecuteChanged();
-            InstallAllPackagesCommand.NotifyCanExecuteChanged();
         }
 
-        private void OnPackagePropertyChanged(object sender, PropertyChangedEventArgs e)
+        OnPropertyChanged(nameof(SelectedCount));
+        OnPropertyChanged(nameof(CanInstallSelected));
+        OnPropertyChanged(nameof(CanInstallAll));
+        InstallSelectedPackagesCommand.NotifyCanExecuteChanged();
+        InstallAllPackagesCommand.NotifyCanExecuteChanged();
+    }
+
+    private void OnPackagePropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        switch (e.PropertyName)
         {
-            switch (e.PropertyName)
-            {
-                case nameof(WingetPackageViewModel.IsSelected):
-                    OnPropertyChanged(nameof(SelectedCount));
-                    OnPropertyChanged(nameof(CanInstallSelected));
-                    InstallSelectedPackagesCommand.NotifyCanExecuteChanged();
-                    InstallAllPackagesCommand.NotifyCanExecuteChanged();
-                    _ = FetchPackageDetailsAsync(SelectedPackage);
-                    break;
-                default:
-                    break;
-            }
+            case nameof(WingetPackageViewModel.IsSelected):
+                OnPropertyChanged(nameof(SelectedCount));
+                OnPropertyChanged(nameof(CanInstallSelected));
+                InstallSelectedPackagesCommand.NotifyCanExecuteChanged();
+                InstallAllPackagesCommand.NotifyCanExecuteChanged();
+                _ = FetchPackageDetailsAsync(SelectedPackage);
+                break;
+            default:
+                break;
         }
+    }
 
-        private IEnumerable<string> GetSelectedPackageIds()
+    private IEnumerable<string> GetSelectedPackageIds()
+    {
+        // Prioritize Selected Items
+        if (_packages.Any(p => p.IsSelected))
         {
-            // Prioritize Selected Items 
-            if (_packages.Any(p => p.IsSelected))
-            {
-                return _packages.Where(p => p.IsSelected).Select(p => p.Id);
-            }
-
-            // Use the highlighted item if there is no selection
-            if (SelectedPackage != default)
-            {
-                return new List<string>() { SelectedPackage.Id };
-            }
-
-            return new List<string>();
+            return _packages.Where(p => p.IsSelected).Select(p => p.Id);
         }
 
-        void IRecipient<IgnoreEmptySourcesStatusChangedMessage>.Receive(IgnoreEmptySourcesStatusChangedMessage message)
+        // Use the highlighted item if there is no selection
+        if (SelectedPackage != default)
         {
-            _ = SearchPackagesAsync();
+            return new List<string>() { SelectedPackage.Id };
         }
 
-        void IRecipient<FilterSourcesStatusChangedMessage>.Receive(FilterSourcesStatusChangedMessage message)
-        {
-            _ = SearchPackagesAsync();
-        }
+        return new List<string>();
+    }
 
-        void IRecipient<FilterSourcesListUpdatedMessage>.Receive(FilterSourcesListUpdatedMessage message)
-        {
-            _ = SearchPackagesAsync();
-        }
+    void IRecipient<IgnoreEmptySourcesStatusChangedMessage>.Receive(IgnoreEmptySourcesStatusChangedMessage message)
+    {
+        _ = SearchPackagesAsync();
+    }
 
-        public void OnNavigatedTo(object parameter)
-        {
-            if (parameter is SearchArguments searchArguments && !string.IsNullOrEmpty(searchArguments.TagName))
-            {
-                SearchQuery = string.Format("[tag] {0}", searchArguments.TagName);
-                BackroundTaskUtils.RunInBackground(() => SearchPackagesAsync());
-            }
-        }
+    void IRecipient<FilterSourcesStatusChangedMessage>.Receive(FilterSourcesStatusChangedMessage message)
+    {
+        _ = SearchPackagesAsync();
+    }
 
-        public void OnNavigatedFrom(NavigationMode navigationMode)
+    void IRecipient<FilterSourcesListUpdatedMessage>.Receive(FilterSourcesListUpdatedMessage message)
+    {
+        _ = SearchPackagesAsync();
+    }
+
+    public void OnNavigatedTo(object? parameter)
+    {
+        if (parameter is SearchArguments searchArguments && !string.IsNullOrEmpty(searchArguments.TagName))
         {
+            SearchQuery = string.Concat("[tag] ", searchArguments.TagName);
+            BackroundTaskUtils.RunInBackground(() => SearchPackagesAsync());
         }
+    }
+
+    public void OnNavigatedFrom(NavigationMode navigationMode)
+    {
     }
 }

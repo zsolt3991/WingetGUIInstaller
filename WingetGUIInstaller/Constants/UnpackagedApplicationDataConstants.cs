@@ -1,10 +1,9 @@
 #if UNPACKAGED
-namespace WingetGUIInstaller.Constants
+namespace WingetGUIInstaller.Constants;
+
+internal static class UnpackagedApplicationDataConstants
 {
-    internal static class UnpackagedApplicationDataConstants
-    {
-        public const string Publisher = "zsolt3991";
-        public const string Product = "WingetGUIInstaller";
-    }
+    public const string Publisher = "zsolt3991";
+    public const string Product = "WingetGUIInstaller";
 }
 #endif

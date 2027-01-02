@@ -1,12 +1,11 @@
-﻿namespace WingetHelper.Enums
+namespace WingetHelper.Enums;
+
+public enum PackageFilterCriteria
 {
-    public enum PackageFilterCriteria
-    {
-        Default,
-        ByCommands,
-        ById,
-        ByMoniker,
-        ByName,
-        ByTag
-    }
+    Default,
+    ByCommands,
+    ById,
+    ByMoniker,
+    ByName,
+    ByTag
 }

@@ -1,15 +1,7 @@
-﻿using System;
+namespace WingetGUIInstaller.Utils;
 
-namespace WingetGUIInstaller.Utils
+[AttributeUsage(AttributeTargets.Class)]
+public class NavigationKeyAttribute(object navigationItemKey) : Attribute
 {
-    [AttributeUsage(AttributeTargets.Class)]
-    public class NavigationKeyAttribute : Attribute
-    {
-        public NavigationKeyAttribute(object navigationItemKey)
-        {
-            NavigationItemKey = navigationItemKey;
-        }
-
-        public object NavigationItemKey { get; }
-    }
+    public object NavigationItemKey { get; } = navigationItemKey;
 }

@@ -1,32 +1,31 @@
-﻿using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
 
-namespace WingetGUIInstaller.Controls
+namespace WingetGUIInstaller.Controls;
+
+public sealed partial class PackageSourceDialog : ContentDialog
 {
-    public sealed partial class PackageSourceDialog : ContentDialog
+    public static readonly DependencyProperty PackageSourceNameProperty = DependencyProperty
+        .Register("PackageSourceName", typeof(string), typeof(PackageSourceDialog), new PropertyMetadata(null));
+
+    public static readonly DependencyProperty PackageSourceUrlProperty = DependencyProperty
+       .Register("PackageSourceUrl", typeof(string), typeof(PackageSourceDialog), new PropertyMetadata(null));
+
+    public string PackageSourceName
     {
-        public static readonly DependencyProperty PackageSourceNameProperty = DependencyProperty
-            .Register("PackageSourceName", typeof(string), typeof(PackageSourceDialog), new PropertyMetadata(null));
+        get => (string)GetValue(PackageSourceNameProperty);
+        set => SetValue(PackageSourceNameProperty, value);
+    }
 
-        public static readonly DependencyProperty PackageSourceUrlProperty = DependencyProperty
-           .Register("PackageSourceUrl", typeof(string), typeof(PackageSourceDialog), new PropertyMetadata(null));
+    public string PackageSourceUrl
+    {
+        get => (string)GetValue(PackageSourceUrlProperty);
+        set => SetValue(PackageSourceUrlProperty, value);
+    }
 
-        public string PackageSourceName
-        {
-            get => (string)GetValue(PackageSourceNameProperty);
-            set => SetValue(PackageSourceNameProperty, value);
-        }
-
-        public string PackageSourceUrl
-        {
-            get => (string)GetValue(PackageSourceUrlProperty);
-            set => SetValue(PackageSourceUrlProperty, value);
-        }
-
-        public PackageSourceDialog()
-        {
-            InitializeComponent();
-        }
+    public PackageSourceDialog()
+    {
+        InitializeComponent();
     }
 }

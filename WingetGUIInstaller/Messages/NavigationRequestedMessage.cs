@@ -1,12 +1,8 @@
-﻿using CommunityToolkit.Mvvm.Messaging.Messages;
+using CommunityToolkit.Mvvm.Messaging.Messages;
 using WingetGUIInstaller.Enums;
 
-namespace WingetGUIInstaller.Messages
+namespace WingetGUIInstaller.Messages;
+
+internal sealed class NavigationRequestedMessage(NavigationItemKey value) : ValueChangedMessage<NavigationItemKey>(value)
 {
-    internal sealed class NavigationRequestedMessage : ValueChangedMessage<NavigationItemKey>
-    {
-        public NavigationRequestedMessage(NavigationItemKey value) : base(value)
-        {
-        }
-    }
 }

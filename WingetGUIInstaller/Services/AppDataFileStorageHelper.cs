@@ -1,189 +1,184 @@
-using CommunityToolkit.Common.Helpers;
-using System;
-using System.Collections.Generic;
-using System.IO;
 using System.Text.Json;
-using System.Threading.Tasks;
+using CommunityToolkit.Common.Helpers;
 
-namespace WingetGUIInstaller.Services
+namespace WingetGUIInstaller.Services;
+
+internal sealed class AppDataFileStorageHelper : IFileStorageHelper
 {
-    internal sealed class AppDataFileStorageHelper : IFileStorageHelper
+    private readonly string _basePath;
+
+    public AppDataFileStorageHelper(IApplicationDataProvider applicationDataProvider)
     {
-        private readonly string _basePath;
+        _basePath = applicationDataProvider.GetApplicationData().LocalPath;
+        Directory.CreateDirectory(_basePath);
+    }
 
-        public AppDataFileStorageHelper(IApplicationDataProvider applicationDataProvider)
+    public async Task CreateFileAsync<T>(string filePath, T value)
+    {
+        string completePath = Path.Combine(_basePath, filePath);
+        ValidatePath(completePath);
+        string? parentDirectory = Path.GetDirectoryName(completePath);
+        if (!string.IsNullOrWhiteSpace(parentDirectory))
         {
-            _basePath = applicationDataProvider.GetApplicationData().LocalPath;
-            Directory.CreateDirectory(_basePath);
+            Directory.CreateDirectory(parentDirectory);
         }
 
-        public async Task CreateFileAsync<T>(string filePath, T value)
-        {
-            var completePath = Path.Combine(_basePath, filePath);
-            ValidatePath(completePath);
-            var parentDirectory = Path.GetDirectoryName(completePath);
-            if (!string.IsNullOrWhiteSpace(parentDirectory))
-            {
-                Directory.CreateDirectory(parentDirectory);
-            }
+        string fileContent = JsonSerializer.Serialize(value);
+        await File.WriteAllTextAsync(completePath, fileContent);
+    }
 
-            var fileContent = JsonSerializer.Serialize(value);
-            await File.WriteAllTextAsync(completePath, fileContent);
+    public Task CreateFolderAsync(string folderPath)
+    {
+        string completePath = Path.Combine(_basePath, folderPath);
+        ValidatePath(completePath);
+
+        Directory.CreateDirectory(completePath);
+        return Task.CompletedTask;
+    }
+
+    public async Task<T?> ReadFileAsync<T>(string filePath, T? @default = default)
+    {
+        string completePath = Path.Combine(_basePath, filePath);
+        ValidatePath(completePath);
+
+        if (!File.Exists(completePath))
+        {
+            return @default;
         }
 
-        public Task CreateFolderAsync(string folderPath)
+        try
         {
-            var completePath = Path.Combine(_basePath, folderPath);
-            ValidatePath(completePath);
-
-            Directory.CreateDirectory(completePath);
-            return Task.CompletedTask;
-        }
-
-        public async Task<T> ReadFileAsync<T>(string filePath, T @default = default)
-        {
-            var completePath = Path.Combine(_basePath, filePath);
-            ValidatePath(completePath);
-
-            if (!File.Exists(completePath))
+            using (FileStream fileStream = File.Open(completePath, FileMode.Open))
             {
-                return @default;
-            }
-
-            try
-            {
-                using (var fileStream = File.Open(completePath, FileMode.Open))
-                {
-                    return await JsonSerializer.DeserializeAsync<T>(fileStream).ConfigureAwait(false);
-                }
-            }
-            catch
-            {
-                return @default;
+                return await JsonSerializer.DeserializeAsync<T>(fileStream).ConfigureAwait(false);
             }
         }
-
-        public Task<IEnumerable<(DirectoryItemType ItemType, string Name)>> ReadFolderAsync(string folderPath)
+        catch
         {
-            var completePath = Path.Combine(_basePath, folderPath);
-            ValidatePath(completePath);
+            return @default;
+        }
+    }
 
-            var resultSet = new List<(DirectoryItemType, string)>();
+    public Task<IEnumerable<(DirectoryItemType ItemType, string Name)>> ReadFolderAsync(string folderPath)
+    {
+        string completePath = Path.Combine(_basePath, folderPath);
+        ValidatePath(completePath);
 
-            if (!Directory.Exists(completePath))
-            {
-                return Task.FromResult<IEnumerable<(DirectoryItemType ItemType, string Name)>>(resultSet);
-            }
+        var resultSet = new List<(DirectoryItemType, string)>();
 
-            foreach (var subDirectory in Directory.GetDirectories(completePath))
-            {
-                resultSet.Add(new(DirectoryItemType.Folder, Path.GetFileName(subDirectory)));
-            }
-
-            foreach (var file in Directory.GetFiles(completePath))
-            {
-                resultSet.Add(new(DirectoryItemType.File, Path.GetFileName(file)));
-            }
-
+        if (!Directory.Exists(completePath))
+        {
             return Task.FromResult<IEnumerable<(DirectoryItemType ItemType, string Name)>>(resultSet);
         }
 
-        public Task<bool> TryDeleteItemAsync(string itemPath)
+        foreach (string subDirectory in Directory.GetDirectories(completePath))
         {
-            var completePath = Path.Combine(_basePath, itemPath);
-            ValidatePath(completePath);
-
-            if (Directory.Exists(completePath))
-            {
-                try
-                {
-                    Directory.Delete(completePath);
-                    return Task.FromResult(true);
-                }
-                catch (IOException)
-                {
-                    return Task.FromResult(false);
-                }
-                catch (UnauthorizedAccessException)
-                {
-                    return Task.FromResult(false);
-                }
-            }
-
-            if (File.Exists(completePath))
-            {
-                try
-                {
-                    File.Delete(completePath);
-                    return Task.FromResult(true);
-                }
-                catch (IOException)
-                {
-                    return Task.FromResult(false);
-                }
-                catch (UnauthorizedAccessException)
-                {
-                    return Task.FromResult(false);
-                }
-            }
-
-            return Task.FromResult(false);
+            resultSet.Add(new(DirectoryItemType.Folder, Path.GetFileName(subDirectory)));
         }
 
-        public Task<bool> TryRenameItemAsync(string itemPath, string newName)
+        foreach (string file in Directory.GetFiles(completePath))
         {
-            var oldPath = Path.Combine(_basePath, itemPath);
-            var parentPath = Path.GetDirectoryName(oldPath) ?? _basePath;
-            var newPath = Path.Combine(parentPath, newName);
-            ValidatePath(oldPath);
-            ValidatePath(newPath);
-
-            if (Directory.Exists(oldPath))
-            {
-                try
-                {
-                    Directory.Move(oldPath, newPath);
-                    return Task.FromResult(true);
-                }
-                catch (IOException)
-                {
-                    return Task.FromResult(false);
-                }
-                catch (UnauthorizedAccessException)
-                {
-                    return Task.FromResult(false);
-                }
-            }
-
-            if (File.Exists(oldPath))
-            {
-                try
-                {
-                    File.Move(oldPath, newPath);
-                    return Task.FromResult(true);
-                }
-                catch (IOException)
-                {
-                    return Task.FromResult(false);
-                }
-                catch (UnauthorizedAccessException)
-                {
-                    return Task.FromResult(false);
-                }
-            }
-
-            return Task.FromResult(false);
+            resultSet.Add(new(DirectoryItemType.File, Path.GetFileName(file)));
         }
 
-        private void ValidatePath(string path)
-        {
-            var basePath = Path.GetFullPath(_basePath);
-            var completePath = Path.GetFullPath(path);
+        return Task.FromResult<IEnumerable<(DirectoryItemType ItemType, string Name)>>(resultSet);
+    }
 
-            if (!completePath.StartsWith(basePath, StringComparison.OrdinalIgnoreCase))
+    public Task<bool> TryDeleteItemAsync(string itemPath)
+    {
+        string completePath = Path.Combine(_basePath, itemPath);
+        ValidatePath(completePath);
+
+        if (Directory.Exists(completePath))
+        {
+            try
             {
-                throw new InvalidOperationException("Accessing a path outside the application directory is forbidden");
+                Directory.Delete(completePath);
+                return Task.FromResult(true);
             }
+            catch (IOException)
+            {
+                return Task.FromResult(false);
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return Task.FromResult(false);
+            }
+        }
+
+        if (File.Exists(completePath))
+        {
+            try
+            {
+                File.Delete(completePath);
+                return Task.FromResult(true);
+            }
+            catch (IOException)
+            {
+                return Task.FromResult(false);
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return Task.FromResult(false);
+            }
+        }
+
+        return Task.FromResult(false);
+    }
+
+    public Task<bool> TryRenameItemAsync(string itemPath, string newName)
+    {
+        string oldPath = Path.Combine(_basePath, itemPath);
+        string parentPath = Path.GetDirectoryName(oldPath) ?? _basePath;
+        string newPath = Path.Combine(parentPath, newName);
+        ValidatePath(oldPath);
+        ValidatePath(newPath);
+
+        if (Directory.Exists(oldPath))
+        {
+            try
+            {
+                Directory.Move(oldPath, newPath);
+                return Task.FromResult(true);
+            }
+            catch (IOException)
+            {
+                return Task.FromResult(false);
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return Task.FromResult(false);
+            }
+        }
+
+        if (File.Exists(oldPath))
+        {
+            try
+            {
+                File.Move(oldPath, newPath);
+                return Task.FromResult(true);
+            }
+            catch (IOException)
+            {
+                return Task.FromResult(false);
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return Task.FromResult(false);
+            }
+        }
+
+        return Task.FromResult(false);
+    }
+
+    private void ValidatePath(string path)
+    {
+        string basePath = Path.GetFullPath(_basePath);
+        string completePath = Path.GetFullPath(path);
+
+        if (!completePath.StartsWith(basePath, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException("Accessing a path outside the application directory is forbidden");
         }
     }
 }

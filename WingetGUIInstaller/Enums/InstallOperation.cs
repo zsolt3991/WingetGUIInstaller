@@ -1,9 +1,8 @@
-﻿namespace WingetGUIInstaller.Enums
+namespace WingetGUIInstaller.Enums;
+
+public enum InstallOperation
 {
-    public enum InstallOperation
-    {
-        Install,
-        Upgrade,
-        Uninstall
-    }
+    Install,
+    Upgrade,
+    Uninstall
 }

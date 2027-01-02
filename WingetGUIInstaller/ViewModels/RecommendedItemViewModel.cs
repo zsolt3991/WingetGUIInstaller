@@ -1,36 +1,26 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
 using WingetGUIInstaller.Enums;
 using WingetGUIInstaller.Models;
 
-namespace WingetGUIInstaller.ViewModels
+namespace WingetGUIInstaller.ViewModels;
+
+public sealed partial class RecommendedItemViewModel(RecommendedItem recommendedItem) : ObservableObject
 {
-    public sealed partial class RecommendedItemViewModel : ObservableObject
-    {
-        [ObservableProperty]
-        private string _name;
+    [ObservableProperty]
+    public partial string Name { get; set; } = recommendedItem.Name;
 
-        [ObservableProperty]
-        private string _id;
+    [ObservableProperty]
+    public partial string Id { get; set; } = recommendedItem.Id;
 
-        [ObservableProperty]
-        private RecommendationGroupType _group;
+    [ObservableProperty]
+    public partial RecommendationGroupType Group { get; set; } = recommendedItem.Group;
 
-        [ObservableProperty]
-        private bool _isInstalled;
+    [ObservableProperty]
+    public partial bool IsInstalled { get; set; } = false;
 
-        [ObservableProperty]
-        private bool _isSelected;
+    [ObservableProperty]
+    public partial bool IsSelected { get; set; } = false;
 
-        [ObservableProperty]
-        private bool _hasUpdate;
-
-        public RecommendedItemViewModel(RecommendedItem recommendedItem)
-        {
-            _name = recommendedItem.Name;
-            _id = recommendedItem.Id;
-            _group = recommendedItem.Group;
-            _isInstalled = false;
-            _isSelected = false;
-        }
-    }
+    [ObservableProperty]
+    public partial bool HasUpdate { get; set; }
 }

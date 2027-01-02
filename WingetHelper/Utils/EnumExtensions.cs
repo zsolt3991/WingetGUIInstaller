@@ -1,22 +1,20 @@
-﻿using System;
 using WingetHelper.Enums;
 
-namespace WingetHelper.Utils
+namespace WingetHelper.Utils;
+
+internal static class EnumExtensions
 {
-    internal static class EnumExtensions
+    public static string ToArgument(this PackageFilterCriteria packageSearchCriteria)
     {
-        public static string ToArgument(this PackageFilterCriteria packageSearchCriteria)
+        return packageSearchCriteria switch
         {
-            return packageSearchCriteria switch
-            {
-                PackageFilterCriteria.Default => "--query",
-                PackageFilterCriteria.ByCommands => "--command",
-                PackageFilterCriteria.ById => "--id",
-                PackageFilterCriteria.ByMoniker => "--moniker",
-                PackageFilterCriteria.ByName => "--name",
-                PackageFilterCriteria.ByTag => "--tag",
-                _ => throw new NotSupportedException(),
-            };
-        }
+            PackageFilterCriteria.Default => "--query",
+            PackageFilterCriteria.ByCommands => "--command",
+            PackageFilterCriteria.ById => "--id",
+            PackageFilterCriteria.ByMoniker => "--moniker",
+            PackageFilterCriteria.ByName => "--name",
+            PackageFilterCriteria.ByTag => "--tag",
+            _ => throw new NotSupportedException(),
+        };
     }
 }

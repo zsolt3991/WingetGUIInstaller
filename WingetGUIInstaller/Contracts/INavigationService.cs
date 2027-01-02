@@ -1,14 +1,12 @@
-﻿using Microsoft.UI.Xaml.Media.Animation;
-using System;
+using Microsoft.UI.Xaml.Media.Animation;
 using WingetGUIInstaller.Enums;
 
-namespace WingetGUIInstaller.Contracts
+namespace WingetGUIInstaller.Contracts;
+
+public interface INavigationService<in TNavigationKey> where TNavigationKey : Enum
 {
-    public interface INavigationService<in TNavigationKey> where TNavigationKey : Enum
-    {
-        public void GoBack();
-        void GoForward();
-        public void Navigate(TNavigationKey key, NavigationTransitionInfo transitionInfo = default,
-            object args = default, NavigationStackMode navigationStackMode = NavigationStackMode.Add);
-    }
+    void GoBack();
+    void GoForward();
+    void Navigate(TNavigationKey key, NavigationTransitionInfo? transitionInfo = null,
+        object? args = null, NavigationStackMode navigationStackMode = NavigationStackMode.Add);
 }

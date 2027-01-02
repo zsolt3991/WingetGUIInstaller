@@ -1,63 +1,53 @@
+using System.Diagnostics.CodeAnalysis;
+using System.Text.Json;
 using CommunityToolkit.Helpers;
 using Microsoft.Windows.Storage;
-using System.Text.Json;
 
-namespace WingetGUIInstaller.Services
+namespace WingetGUIInstaller.Services;
+
+internal sealed class AppDataSettingsStorageHelper(IApplicationDataProvider applicationDataProvider) : ISettingsStorageHelper<string>
 {
-    internal sealed class AppDataSettingsStorageHelper : ISettingsStorageHelper<string>
+    private readonly ApplicationDataContainer _container = applicationDataProvider.GetApplicationData().LocalSettings.CreateContainer(
+            "settings",
+            ApplicationDataCreateDisposition.Always);
+
+    public void Clear()
     {
-        private readonly ApplicationDataContainer _container;
+        _container.Values.Clear();
+    }
 
-        public AppDataSettingsStorageHelper(IApplicationDataProvider applicationDataProvider)
+    public void Save<TValue>(string key, TValue value)
+    {
+        _container.Values[key] = JsonSerializer.Serialize(value);
+    }
+
+    public bool TryDelete(string key)
+    {
+        if (!_container.Values.ContainsKey(key))
         {
-            _container = applicationDataProvider.GetApplicationData().LocalSettings.CreateContainer(
-                "settings",
-                ApplicationDataCreateDisposition.Always);
+            return false;
+        }
+        _container.Values.Remove(key);
+        return true;
+    }
+
+    public bool TryRead<TValue>(string key, [MaybeNullWhen(false)] out TValue value)
+    {
+        if (!_container.Values.TryGetValue(key, out object? serializedValue)
+            || serializedValue is not string serializedText)
+        {
+            value = default;
+            return false;
         }
 
-        public void Clear()
+        TValue? deserializedValue = JsonSerializer.Deserialize<TValue>(serializedText);
+        if (deserializedValue is null)
         {
-            _container.Values.Clear();
+            value = default;
+            return false;
         }
 
-        public void Save<TValue>(string key, TValue value)
-        {
-            _container.Values[key] = JsonSerializer.Serialize(value);
-        }
-
-        public bool TryDelete(string key)
-        {
-            if (!_container.Values.ContainsKey(key))
-            {
-                return false;
-            }
-            _container.Values.Remove(key);
-            return true;
-        }
-
-        public bool TryRead<TValue>(string key, out TValue value)
-        {
-            if (!_container.Values.TryGetValue(key, out object serializedValue))
-            {
-                value = default;
-                return false;
-            }
-
-            if (serializedValue == default)
-            {
-                value = default;
-                return false;
-            }
-
-            var serializedText = serializedValue.ToString();
-            if (serializedText == default)
-            {
-                value = default;
-                return false;
-            }
-
-            value = JsonSerializer.Deserialize<TValue>(serializedText);
-            return true;
-        }
+        value = deserializedValue;
+        return true;
     }
 }

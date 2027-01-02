@@ -1,162 +1,161 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Reflection;
 using System.Runtime.Serialization;
 using System.Text.RegularExpressions;
 
-namespace WingetHelper.Decoders
+namespace WingetHelper.Decoders;
+
+internal static partial class ObjectDataDecoder
 {
-    internal static partial class ObjectDataDecoder
+    private const string LineSplitRegexFormat = @"^\s*(?<key>[a-zA-z|\d].+?)(\:{1}){1}\s*(?<value>.*?)$";
+    private const int IndentSize = 2;
+
+    [GeneratedRegex(LineSplitRegexFormat)]
+    private static partial Regex LineSplitRegex();
+    internal static TObject DeserializeObject<TObject>(IEnumerable<string> dataLines) where TObject : class
     {
-        private const string LineSplitRegexFormat = @"^\s*(?<key>[a-zA-z|\d].+?)(\:{1}){1}\s*(?<value>.*?)$";
-        private const int IndentSize = 2;
+        object? deserializedObject = DeserializeObject(typeof(TObject), dataLines, 0, out int _);
+        return deserializedObject as TObject
+            ?? throw new InvalidOperationException($"Could not deserialize {typeof(TObject).Name}.");
+    }
 
-        [GeneratedRegex(LineSplitRegexFormat)]
-        private static partial Regex LineSplitRegex();
-        internal static TObject DeserializeObject<TObject>(IEnumerable<string> dataLines) where TObject : class
+    private static object DeserializeObject(Type targetType, IEnumerable<string> dataLines, int nestingLevel, out int consumedLines)
+    {
+        object retVal = Activator.CreateInstance(targetType)
+            ?? throw new InvalidOperationException($"Could not create an instance of {targetType.Name}.");
+        int expectedIndentation = IndentSize * nestingLevel;
+        int i = 0;
+
+        for (i = 0; i < dataLines.Count(); i++)
         {
-            return DeserializeObject(typeof(TObject), dataLines, 0, out var _) as TObject;
-        }
+            string line = dataLines.ElementAt(i);
+            int lineIndent = line.Length - line.TrimStart().Length;
+            Match match = LineSplitRegex().Match(line);
 
-        private static object DeserializeObject(Type targetType, IEnumerable<string> dataLines, int nestingLevel, out int consumedLines)
-        {
-            var retVal = Activator.CreateInstance(targetType);
-            var expectedIndentation = IndentSize * nestingLevel;
-            var i = 0;
-
-            for (i = 0; i < dataLines.Count(); i++)
+            // Reached a line containing a property
+            if (match.Success)
             {
-                string line = dataLines.ElementAt(i);
-                var lineIndent = line.Length - line.TrimStart().Length;
-                var match = LineSplitRegex().Match(line);
+                string currentKeyword = match.Groups["key"].Value;
+                string currentValueText = match.Groups["value"].Value;
 
-                // Reached a line containing a property
-                if (match.Success)
+                // Reached a line which contains a less indented property
+                if (lineIndent < expectedIndentation)
                 {
-                    var currentKeyword = match.Groups["key"].Value;
-                    var currentValueText = match.Groups["value"].Value;
+                    break;
+                }
 
-                    // Reached a line which contains a less indented property
-                    if (lineIndent < expectedIndentation)
+                PropertyInfo? currentProperty = GetPropertyForName(targetType, currentKeyword);
+                if (currentProperty is not null)
+                {
+                    if (currentProperty.PropertyType == typeof(string))
                     {
-                        break;
+                        var content = dataLines.Skip(i + 1).ToList();
+                        // Append the current line without the property identifier
+                        content.Insert(0, currentValueText);
+                        currentProperty.SetValue(retVal, DeserializeString(
+                            content, nestingLevel + 1, out int internalConsumed));
+                        i += internalConsumed;
                     }
-
-                    var currentProperty = GetPropertyForName(targetType, currentKeyword);
-                    if (currentProperty != default)
+                    else
                     {
-                        if (currentProperty.PropertyType == typeof(string))
+                        Type[] propertyTypeInterfaces = currentProperty.PropertyType.GetInterfaces();
+                        bool isCollection = Array.Exists(propertyTypeInterfaces, x => x.IsGenericType && x.GetGenericTypeDefinition() == typeof(IList<>));
+                        if (isCollection)
                         {
-                            var content = dataLines.Skip(i + 1).ToList();
-                            // Append the current line without the property identifier
-                            content.Insert(0, currentValueText);
-                            currentProperty.SetValue(retVal, DeserializeString(
-                                content, nestingLevel + 1, out var internalConsumed));
-                            i += internalConsumed;
-                        }
-                        else
-                        {
-                            var propertyTypeInterfaces = currentProperty.PropertyType.GetInterfaces();
-                            var isCollection = Array.Exists(propertyTypeInterfaces, x => x.IsGenericType && x.GetGenericTypeDefinition() == typeof(IList<>));
-                            if (isCollection)
-                            {
-                                var collectionType = Array.Find(propertyTypeInterfaces, x => x.IsGenericType && x.GetGenericTypeDefinition() == typeof(IList<>))?
-                                    .GetGenericArguments()[0];
+                            Type? collectionType = Array.Find(propertyTypeInterfaces, x => x.IsGenericType && x.GetGenericTypeDefinition() == typeof(IList<>))?
+                                .GetGenericArguments()[0];
 
-                                if (collectionType == typeof(string))
-                                {
-                                    currentProperty.SetValue(retVal, DeserializeStringList(
-                                        dataLines.Skip(i + 1).ToList(), nestingLevel + 1,
-                                        out var internalConsumed, currentProperty));
-                                }
-                                else
-                                {
-                                    currentProperty.SetValue(retVal, default);
-                                    // Only string lists are supported as of now
-                                    continue;
-                                }
+                            if (collectionType == typeof(string))
+                            {
+                                currentProperty.SetValue(retVal, DeserializeStringList(
+                                    dataLines.Skip(i + 1).ToList(), nestingLevel + 1,
+                                    out int internalConsumed));
                             }
                             else
                             {
-                                currentProperty.SetValue(retVal, DeserializeObject(
-                                    currentProperty.PropertyType, dataLines.Skip(i + 1).ToList(),
-                                    nestingLevel + 1, out var internalConsumed));
-                                i += internalConsumed;
+                                currentProperty.SetValue(retVal, default);
+                                // Only string lists are supported as of now
+                                continue;
                             }
+                        }
+                        else
+                        {
+                            currentProperty.SetValue(retVal, DeserializeObject(
+                                currentProperty.PropertyType, dataLines.Skip(i + 1).ToList(),
+                                nestingLevel + 1, out int internalConsumed));
+                            i += internalConsumed;
                         }
                     }
                 }
             }
-
-            consumedLines = i;
-            return retVal;
         }
 
-        private static List<string> DeserializeStringList(IEnumerable<string> dataLines, int nestingLevel,
-            out int consumedLines, PropertyInfo propertyInfo)
+        consumedLines = i;
+        return retVal;
+    }
+
+    private static List<string> DeserializeStringList(IEnumerable<string> dataLines, int nestingLevel,
+        out int consumedLines)
+    {
+        var accumulator = new List<string>();
+        int expectedIndentation = IndentSize * nestingLevel;
+        int i;
+        for (i = 0; i < dataLines.Count(); i++)
         {
-            var accumulator = new List<string>();
-            var expectedIndentation = IndentSize * nestingLevel;
-            var i = 0;
-            for (i = 0; i < dataLines.Count(); i++)
+            string line = dataLines.ElementAt(i);
+            int lineIndent = line.Length - line.TrimStart().Length;
+
+            // Reached the end of indented value
+            if (lineIndent < expectedIndentation)
             {
-                string line = dataLines.ElementAt(i);
-                var lineIndent = line.Length - line.TrimStart().Length;
-
-                // Reached the end of indented value
-                if (lineIndent < expectedIndentation)
-                {
-                    break;
-                }
-                if (!string.IsNullOrEmpty(line))
-                {
-                    accumulator.Add(line.Trim());
-                }
+                break;
             }
-            consumedLines = i;
-            return accumulator;
+            if (!string.IsNullOrEmpty(line))
+            {
+                accumulator.Add(line.Trim());
+            }
         }
+        consumedLines = i;
+        return accumulator;
+    }
 
-        private static string DeserializeString(IEnumerable<string> dataLines, int nestingLevel, out int consumedLines)
+    private static string DeserializeString(IEnumerable<string> dataLines, int nestingLevel, out int consumedLines)
+    {
+        var accumulator = new List<string>();
+        int expectedIndentation = IndentSize * nestingLevel;
+        int i;
+        accumulator.Add(dataLines.ElementAt(0));
+        for (i = 1; i < dataLines.Count(); i++)
         {
-            var accumulator = new List<string>();
-            var expectedIndentation = IndentSize * nestingLevel;
-            var i = 0;
-            accumulator.Add(dataLines.ElementAt(0));
-            for (i = 1; i < dataLines.Count(); i++)
+            string line = dataLines.ElementAt(i);
+            int lineIndent = line.Length - line.TrimStart().Length;
+
+            // Reached the end of indented value
+            if (lineIndent < expectedIndentation)
             {
-                string line = dataLines.ElementAt(i);
-                var lineIndent = line.Length - line.TrimStart().Length;
-
-                // Reached the end of indented value
-                if (lineIndent < expectedIndentation)
-                {
-                    break;
-                }
-
-                accumulator.Add(line);
+                break;
             }
-            consumedLines = i - 1;
-            return string.Join(Environment.NewLine, accumulator);
-        }
 
-        private static PropertyInfo GetPropertyForName(Type type, string name)
+            accumulator.Add(line);
+        }
+        consumedLines = i - 1;
+        return string.Join(Environment.NewLine, accumulator);
+    }
+
+    private static PropertyInfo? GetPropertyForName(Type type, string name)
+    {
+        foreach (PropertyInfo prop in type.GetProperties())
         {
-            foreach (var prop in type.GetProperties())
+            if (prop.Name == name)
             {
-                if (prop.Name == name)
-                {
-                    return prop;
-                }
-
-                var dataMemberAttribute = prop.GetCustomAttribute<DataMemberAttribute>();
-                if (dataMemberAttribute != default && dataMemberAttribute.Name == name)
-                {
-                    return prop;
-                }
+                return prop;
             }
-            return default;
+
+            DataMemberAttribute? dataMemberAttribute = prop.GetCustomAttribute<DataMemberAttribute>();
+            if (dataMemberAttribute is not null && dataMemberAttribute.Name == name)
+            {
+                return prop;
+            }
         }
+        return null;
     }
 }

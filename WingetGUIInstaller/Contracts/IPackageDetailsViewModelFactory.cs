@@ -1,10 +1,9 @@
-﻿using WingetGUIInstaller.ViewModels;
+using WingetGUIInstaller.ViewModels;
 using WingetHelper.Models;
 
-namespace WingetGUIInstaller.Contracts
+namespace WingetGUIInstaller.Contracts;
+
+public interface IPackageDetailsViewModelFactory
 {
-    public interface IPackageDetailsViewModelFactory
-    {
-        PackageDetailsViewModel GetPackageDetailsViewModel(WingetPackageDetails packageDetails);
-    }
+    PackageDetailsViewModel GetPackageDetailsViewModel(WingetPackageDetails packageDetails);
 }

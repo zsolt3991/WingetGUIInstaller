@@ -1,6 +1,3 @@
-using System;
-using System.Collections.Generic;
-
 namespace WingetGUIInstaller.Services;
 
 internal sealed record PackageExclusionContext(

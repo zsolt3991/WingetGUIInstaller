@@ -1,10 +1,9 @@
-﻿using WingetGUIInstaller.Enums;
+using WingetGUIInstaller.Enums;
 
-namespace WingetGUIInstaller.Models
+namespace WingetGUIInstaller.Models;
+
+internal sealed class PackageDetailsNavigationArgs
 {
-    internal sealed class PackageDetailsNavigationArgs
-    {
-        public string PackageId { get; set; }
-        public AvailableOperation AvailableOperation { get; set; }
-    }
+    public required string PackageId { get; init; }
+    public AvailableOperation AvailableOperation { get; set; }
 }

@@ -1,9 +1,8 @@
-﻿namespace WingetGUIInstaller.Enums
+namespace WingetGUIInstaller.Enums;
+
+public enum DisplayTheme
 {
-    public enum DisplayTheme
-    {
-        Default,
-        Light,
-        Dark
-    }
+    Default,
+    Light,
+    Dark
 }

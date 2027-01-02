@@ -1,44 +1,42 @@
-﻿using CommunityToolkit.WinUI.Controls;
+using CommunityToolkit.WinUI.Controls;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using System;
 
-namespace WingetGUIInstaller.Controls
+namespace WingetGUIInstaller.Controls;
+
+public partial class UpdateDialog : ContentDialog
 {
-    public partial class UpdateDialog : ContentDialog
+    public static readonly DependencyProperty UpdateVersionProperty = DependencyProperty
+        .Register("UpdateVersion", typeof(Version), typeof(UpdateDialog), new PropertyMetadata(null));
+
+    public static readonly DependencyProperty UpdateChangeLogProperty = DependencyProperty
+        .Register("UpdateChangeLog", typeof(string), typeof(UpdateDialog), new PropertyMetadata(null));
+
+    public static readonly DependencyProperty UpdateAvailableProperty = DependencyProperty
+        .Register("UpdateAvailable", typeof(bool), typeof(UpdateDialog), new PropertyMetadata(false));
+
+    public Version? UpdateVersion
     {
-        public static readonly DependencyProperty UpdateVersionProperty = DependencyProperty
-            .Register("UpdateVersion", typeof(Version), typeof(UpdateDialog), new PropertyMetadata(null));
+        get => GetValue(UpdateVersionProperty) as Version;
+        set => SetValue(UpdateVersionProperty, value);
+    }
 
-        public static readonly DependencyProperty UpdateChangeLogProperty = DependencyProperty
-            .Register("UpdateChangeLog", typeof(string), typeof(UpdateDialog), new PropertyMetadata(null));
+    public string UpdateChangeLog
+    {
+        get => (string)GetValue(UpdateChangeLogProperty);
+        set => SetValue(UpdateChangeLogProperty, value);
+    }
 
-        public static readonly DependencyProperty UpdateAvailableProperty = DependencyProperty
-            .Register("UpdateAvailable", typeof(bool), typeof(UpdateDialog), new PropertyMetadata(false));
+    public bool UpdateAvailable
+    {
+        get => (bool)GetValue(UpdateAvailableProperty);
+        set => SetValue(UpdateAvailableProperty, value);
+    }
 
-        public Version UpdateVersion
-        {
-            get => (Version)GetValue(UpdateVersionProperty);
-            set => SetValue(UpdateVersionProperty, value);
-        }
+    public MarkdownConfig MarkdownConfig { get; } = new MarkdownConfig();
 
-        public string UpdateChangeLog
-        {
-            get => (string)GetValue(UpdateChangeLogProperty);
-            set => SetValue(UpdateChangeLogProperty, value);
-        }
-
-        public bool UpdateAvailable
-        {
-            get => (bool)GetValue(UpdateAvailableProperty);
-            set => SetValue(UpdateAvailableProperty, value);
-        }
-
-        public MarkdownConfig MarkdownConfig { get; } = new MarkdownConfig();
-
-        public UpdateDialog()
-        {
-            InitializeComponent();
-        }
+    public UpdateDialog()
+    {
+        InitializeComponent();
     }
 }

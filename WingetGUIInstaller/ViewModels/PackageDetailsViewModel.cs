@@ -1,96 +1,67 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
-using System;
 using System.Collections.ObjectModel;
-using System.Linq;
+using CommunityToolkit.Mvvm.ComponentModel;
 using WingetGUIInstaller.Contracts;
 using WingetGUIInstaller.Enums;
 using WingetHelper.Models;
 
-namespace WingetGUIInstaller.ViewModels
+namespace WingetGUIInstaller.ViewModels;
+
+public sealed partial class PackageDetailsViewModel(WingetPackageDetails wingetPackageDetails, INavigationService<NavigationItemKey> navigationService) : ObservableObject
 {
-    public sealed partial class PackageDetailsViewModel : ObservableObject
-    {
-        [ObservableProperty]
-        private string _packageName;
+    [ObservableProperty]
+    public partial string PackageName { get; set; } = wingetPackageDetails.Name;
 
-        [ObservableProperty]
-        private string _packageId;
+    [ObservableProperty]
+    public partial string PackageId { get; set; } = wingetPackageDetails.Id;
 
-        [ObservableProperty]
-        private string _moniker;
+    [ObservableProperty]
+    public partial string? Moniker { get; set; } = wingetPackageDetails.Moniker;
 
-        [ObservableProperty]
-        private string _version;
+    [ObservableProperty]
+    public partial string? Version { get; set; } = wingetPackageDetails.Version;
 
-        [ObservableProperty]
-        private string _publisher;
+    [ObservableProperty]
+    public partial string? Publisher { get; set; } = wingetPackageDetails.Publisher;
 
-        [ObservableProperty]
-        private Uri _publisherURL;
+    [ObservableProperty]
+    public partial Uri? PublisherURL { get; set; } = !string.IsNullOrEmpty(wingetPackageDetails.Publisher_Url) ? new Uri(wingetPackageDetails.Publisher_Url) : null;
 
-        [ObservableProperty]
-        private Uri _publisherSupportURL;
+    [ObservableProperty]
+    public partial Uri? PublisherSupportURL { get; set; } = !string.IsNullOrEmpty(wingetPackageDetails.Publisher_Support_Url) ? new Uri(wingetPackageDetails.Publisher_Support_Url) : null;
 
-        [ObservableProperty]
-        private string _packageAuthor;
+    [ObservableProperty]
+    public partial string? PackageAuthor { get; set; } = wingetPackageDetails.Author;
 
-        [ObservableProperty]
-        private Uri _packageURL;
+    [ObservableProperty]
+    public partial Uri? PackageURL { get; set; } = !string.IsNullOrEmpty(wingetPackageDetails.Homepage) ? new Uri(wingetPackageDetails.Homepage) : null;
 
-        [ObservableProperty]
-        private string _license;
+    [ObservableProperty]
+    public partial string? License { get; set; } = wingetPackageDetails.License;
 
-        [ObservableProperty]
-        private Uri _licenseURL;
+    [ObservableProperty]
+    public partial Uri? LicenseURL { get; set; } = !string.IsNullOrEmpty(wingetPackageDetails.License_Url) ? new Uri(wingetPackageDetails.License_Url) : null;
 
-        [ObservableProperty]
-        private Uri _privacyURL;
+    [ObservableProperty]
+    public partial Uri? PrivacyURL { get; set; } = !string.IsNullOrEmpty(wingetPackageDetails.Privacy_Url) ? new Uri(wingetPackageDetails.Privacy_Url) : null;
 
-        [ObservableProperty]
-        private string _copyright;
+    [ObservableProperty]
+    public partial string? Copyright { get; set; } = wingetPackageDetails.Copyright;
 
-        [ObservableProperty]
-        private Uri _copyrightURL;
+    [ObservableProperty]
+    public partial Uri? CopyrightURL { get; set; } = !string.IsNullOrEmpty(wingetPackageDetails.Copyright_Url) ? new Uri(wingetPackageDetails.Copyright_Url) : null;
 
-        [ObservableProperty]
-        private string _description;
+    [ObservableProperty]
+    public partial string? Description { get; set; } = wingetPackageDetails.Description;
 
-        [ObservableProperty]
-        private string _releaseNotes;
+    [ObservableProperty]
+    public partial string? ReleaseNotes { get; set; } = wingetPackageDetails.Release_Notes;
 
-        [ObservableProperty]
-        private Uri _releaseNotesUrl;
+    [ObservableProperty]
+    public partial Uri? ReleaseNotesUrl { get; set; } = !string.IsNullOrEmpty(wingetPackageDetails.Release_Notes_Url) ? new Uri(wingetPackageDetails.Release_Notes_Url) : null;
 
-        [ObservableProperty]
-        private ObservableCollection<PackageTagViewModel> _tags;
-
-        public PackageDetailsViewModel(WingetPackageDetails wingetPackageDetails, INavigationService<NavigationItemKey> navigationService)
-        {
-            _packageName = wingetPackageDetails.Name;
-            _packageId = wingetPackageDetails.Id;
-            _moniker = wingetPackageDetails.Moniker;
-            _version = wingetPackageDetails.Version;
-
-            _publisher = wingetPackageDetails.Publisher;
-            _publisherURL = !string.IsNullOrEmpty(wingetPackageDetails.Publisher_Url) ? new Uri(wingetPackageDetails.Publisher_Url) : default;
-            _publisherSupportURL = !string.IsNullOrEmpty(wingetPackageDetails.Publisher_Support_Url) ? new Uri(wingetPackageDetails.Publisher_Support_Url) : default;
-            _packageAuthor = wingetPackageDetails.Author;
-            _packageURL = !string.IsNullOrEmpty(wingetPackageDetails.Homepage) ? new Uri(wingetPackageDetails.Homepage) : default;
-
-            _copyright = wingetPackageDetails.Copyright;
-            _copyrightURL = !string.IsNullOrEmpty(wingetPackageDetails.Copyright_Url) ? new Uri(wingetPackageDetails.Copyright_Url) : default;
-            _license = wingetPackageDetails.License;
-            _licenseURL = !string.IsNullOrEmpty(wingetPackageDetails.License_Url) ? new Uri(wingetPackageDetails.License_Url) : default;
-            _privacyURL = !string.IsNullOrEmpty(wingetPackageDetails.Privacy_Url) ? new Uri(wingetPackageDetails.Privacy_Url) : default;
-
-            _description = wingetPackageDetails.Description;
-            _releaseNotes = wingetPackageDetails.Release_Notes;
-            _releaseNotesUrl = !string.IsNullOrEmpty(wingetPackageDetails.Release_Notes_Url) ? new Uri(wingetPackageDetails.Release_Notes_Url) : default;
-
-            _tags = wingetPackageDetails.Tags?.Count > 0
-                ? new ObservableCollection<PackageTagViewModel>(
-                    wingetPackageDetails.Tags.Select(tag => new PackageTagViewModel(tag, navigationService)))
-                : new ObservableCollection<PackageTagViewModel>();
-        }
-    }
+    [ObservableProperty]
+    public partial ObservableCollection<PackageTagViewModel> Tags { get; set; } = wingetPackageDetails.Tags?.Count > 0
+            ? new ObservableCollection<PackageTagViewModel>(
+                wingetPackageDetails.Tags.Select(tag => new PackageTagViewModel(tag, navigationService)))
+            : new ObservableCollection<PackageTagViewModel>();
 }

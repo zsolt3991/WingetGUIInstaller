@@ -1,36 +1,25 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
 using WingetHelper.Models;
 
-namespace WingetGUIInstaller.ViewModels
+namespace WingetGUIInstaller.ViewModels;
+
+public sealed partial class WingetPackageViewModel(WingetPackageEntry packageEntry) : ObservableObject
 {
-    public sealed partial class WingetPackageViewModel : ObservableObject
-    {
-        [ObservableProperty]
-        private bool _isSelected;
+    [ObservableProperty]
+    public partial bool IsSelected { get; set; } = false;
 
-        [ObservableProperty]
-        private string _name;
+    [ObservableProperty]
+    public partial string Name { get; set; } = packageEntry.Name;
 
-        [ObservableProperty]
-        private string _id;
+    [ObservableProperty]
+    public partial string Id { get; set; } = packageEntry.Id;
 
-        [ObservableProperty]
-        private string _version;
+    [ObservableProperty]
+    public partial string Version { get; set; } = packageEntry.Version;
 
-        [ObservableProperty]
-        private string _available;
+    [ObservableProperty]
+    public partial string Available { get; set; } = packageEntry.Available ?? string.Empty;
 
-        [ObservableProperty]
-        private string _source;
-
-        public WingetPackageViewModel(WingetPackageEntry packageEntry)
-        {
-            _available = packageEntry.Available;
-            _id = packageEntry.Id;
-            _name = packageEntry.Name;
-            _source = packageEntry.Source;
-            _version = packageEntry.Version;
-            _isSelected = false;
-        }
-    }
+    [ObservableProperty]
+    public partial string Source { get; set; } = packageEntry.Source;
 }

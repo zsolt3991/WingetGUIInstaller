@@ -1,68 +1,64 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Text.RegularExpressions;
 using WingetHelper.Models;
 
-namespace WingetHelper.Decoders
+namespace WingetHelper.Decoders;
+
+internal static partial class ExpressionDataDecoder
 {
-    internal static partial class ExpressionDataDecoder
+    private const string FoundResultRegexFormat = @"^Found\s*?(?<packageName>.*)\s*?\[(?<packageId>.*)\]$";
+
+    [GeneratedRegex(FoundResultRegexFormat)]
+    private static partial Regex FoundResultRegex();
+
+    internal static bool ParseInstallSuccessResult(IEnumerable<string> commandResult)
     {
-        private const string FoundResultRegexFormat = @"^Found\s*?(?<packageName>.*)\s*?\[(?<packageId>.*)\]$";
+        return commandResult.Any(line => line.Contains("successfully installed", StringComparison.InvariantCultureIgnoreCase));
+    }
 
-        [GeneratedRegex(FoundResultRegexFormat)]
-        private static partial Regex FoundResultRegex();
+    internal static bool ParseUninstallSuccessResult(IEnumerable<string> commandResult)
+    {
+        return commandResult.Any(line => line.Contains("successfully uninstalled", StringComparison.InvariantCultureIgnoreCase));
+    }
 
-        internal static bool ParseInstallSuccessResult(IEnumerable<string> commandResult)
+    internal static Version? ParseResultsVersion(IEnumerable<string> commandResult)
+    {
+        Version? version = null;
+        if (commandResult.Count() == 1)
         {
-            return commandResult.Any(line => line.Contains("successfully installed", StringComparison.InvariantCultureIgnoreCase));
-        }
-
-        internal static bool ParseUninstallSuccessResult(IEnumerable<string> commandResult)
-        {
-            return commandResult.Any(line => line.Contains("successfully uninstalled", StringComparison.InvariantCultureIgnoreCase));
-        }
-
-        internal static Version ParseResultsVersion(IEnumerable<string> commandResult)
-        {
-            var version = default(Version);
-            if (commandResult.Count() == 1)
+            string? versionString = commandResult.FirstOrDefault();
+            if (!string.IsNullOrEmpty(versionString))
             {
-                string versionString = commandResult.FirstOrDefault();
-                if (!string.IsNullOrEmpty(versionString))
-                {
-                    version = new Version(versionString.Replace("v", ""));
-                }
+                version = new Version(versionString.Replace("v", ""));
             }
-            return version;
         }
+        return version;
+    }
 
-        internal static WingetPackageDetails ParseDetailsResponse(IEnumerable<string> output)
+    internal static WingetPackageDetails? ParseDetailsResponse(IEnumerable<string> output)
+    {
+        output = output.Where(line => !string.IsNullOrEmpty(line));
+        int currentIndex = 0;
+
+        foreach (string line in output)
         {
-            output = output.Where(line => !string.IsNullOrEmpty(line));
-            var currentIndex = 0;
-
-            foreach (var line in output)
+            // Reached results not found line and should return early
+            if (line.StartsWith("no", StringComparison.InvariantCultureIgnoreCase))
             {
-                // Reached results not found line and should return early
-                if (line.StartsWith("no", StringComparison.InvariantCultureIgnoreCase))
-                {
-                    return default;
-                }
-                var match = FoundResultRegex().Match(line);
-                // Reached results found line
-                if (match.Success)
-                {
-                    var result = ObjectDataDecoder.DeserializeObject<WingetPackageDetails>(output.Skip(currentIndex + 1));
-                    result.Name = match.Groups["packageName"].Value.Trim();
-                    result.Id = match.Groups["packageId"].Value.Trim();
-                    return result;
-                }
-
-                currentIndex++;
+                return null;
+            }
+            Match match = FoundResultRegex().Match(line);
+            // Reached results found line
+            if (match.Success)
+            {
+                WingetPackageDetails result = ObjectDataDecoder.DeserializeObject<WingetPackageDetails>(output.Skip(currentIndex + 1));
+                result.Name = match.Groups["packageName"].Value.Trim();
+                result.Id = match.Groups["packageId"].Value.Trim();
+                return result;
             }
 
-            return default;
+            currentIndex++;
         }
+
+        return null;
     }
 }

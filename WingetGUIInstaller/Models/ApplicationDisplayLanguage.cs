@@ -1,8 +1,7 @@
-﻿namespace WingetGUIInstaller.Models
+namespace WingetGUIInstaller.Models;
+
+public sealed class ApplicationDisplayLanguage
 {
-    public sealed class ApplicationDisplayLanguage
-    {
-        public string FriendlyName { get; set; }
-        public string CultureCode { get; set; }
-    }
+    public required string FriendlyName { get; init; }
+    public required string CultureCode { get; init; }
 }

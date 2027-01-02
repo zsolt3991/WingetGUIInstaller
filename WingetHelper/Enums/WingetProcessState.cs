@@ -1,12 +1,11 @@
-﻿namespace WingetHelper.Enums
+namespace WingetHelper.Enums;
+
+public enum WingetProcessState
 {
-    public enum WingetProcessState
-    {
-        Found,
-        Downloading,
-        Verifying,
-        Installing,
-        Success,
-        Error,
-    }
+    Found,
+    Downloading,
+    Verifying,
+    Installing,
+    Success,
+    Error,
 }
