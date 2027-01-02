@@ -12,12 +12,8 @@ namespace WingetHelper.Decoders
         private const string LineSplitRegexFormat = @"^\s*(?<key>[a-zA-z|\d].+?)(\:{1}){1}\s*(?<value>.*?)$";
         private const int IndentSize = 2;
 
-#if NET10_0_OR_GREATER
         [GeneratedRegex(LineSplitRegexFormat)]
         private static partial Regex LineSplitRegex();
-#else
-        private static readonly Regex LineSplitRegex = new Regex(LineSplitRegexFormat, RegexOptions.Compiled);
-#endif
         internal static TObject DeserializeObject<TObject>(IEnumerable<string> dataLines) where TObject : class
         {
             return DeserializeObject(typeof(TObject), dataLines, 0, out var _) as TObject;
@@ -33,11 +29,7 @@ namespace WingetHelper.Decoders
             {
                 string line = dataLines.ElementAt(i);
                 var lineIndent = line.Length - line.TrimStart().Length;
-#if NET10_0_OR_GREATER
                 var match = LineSplitRegex().Match(line);
-#else
-                var match = LineSplitRegex.Match(line);
-#endif
 
                 // Reached a line containing a property
                 if (match.Success)

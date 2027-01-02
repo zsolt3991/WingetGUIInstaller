@@ -10,12 +10,8 @@ namespace WingetHelper.Decoders
     {
         private const string FoundResultRegexFormat = @"^Found\s*?(?<packageName>.*)\s*?\[(?<packageId>.*)\]$";
 
-#if NET10_0_OR_GREATER
         [GeneratedRegex(FoundResultRegexFormat)]
         private static partial Regex FoundResultRegex();
-#else
-        private static readonly Regex FoundResultRegex = new Regex(FoundResultRegexFormat, RegexOptions.Compiled);
-#endif
 
         internal static bool ParseInstallSuccessResult(IEnumerable<string> commandResult)
         {
@@ -53,11 +49,7 @@ namespace WingetHelper.Decoders
                 {
                     return default;
                 }
-#if NET10_0_OR_GREATER
                 var match = FoundResultRegex().Match(line);
-#else
-                var match = FoundResultRegex.Match(line);
-#endif
                 // Reached results found line
                 if (match.Success)
                 {
