@@ -22,6 +22,7 @@ public sealed partial class RecommendationsPage : Page
         InitializeComponent();
     }
 
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "Parameters are required by the event handler delegate.")]
     private void GridView_ItemClick(object sender, ItemClickEventArgs e)
     {
         if (e.ClickedItem is RecommendedItemViewModel recommendedItem)
