@@ -49,7 +49,7 @@ Issues with the application can be reported directly from the About section or i
 
 ## NuGet Package
 
-The repository also provides a package feed for the command line interface library, that can be used by other applications. The minimum supported runtime level is ```netstandard2.1```
+The repository also provides a package feed for the command line interface library, that can be used by other applications. The package targets .NET 10 and .NET 11.
 
 ## Contributing
 
