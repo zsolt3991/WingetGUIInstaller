@@ -30,10 +30,7 @@ public class WingetCommandMetadata<TResult>(params string[] arguments)
 
     public WingetCommandMetadata<TResult> AddExtraArguments(params string[] arguments)
     {
-        if (arguments == default)
-        {
-            throw new ArgumentNullException(nameof(arguments));
-        }
+        ArgumentNullException.ThrowIfNull(arguments);
 
         if (arguments.Length == 0)
         {
