@@ -15,7 +15,7 @@ internal static class TabularDataDecoder
 
         if (separatorIndex <= 0)
         {
-            return Enumerable.Empty<TResultType>();
+            return [];
         }
 
         List<ColumnSpec> columns = DetectColumns(outputLines[separatorIndex - 1]);

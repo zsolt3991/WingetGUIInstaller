@@ -17,8 +17,8 @@ namespace WingetGUIInstaller.ViewModels;
 
 public sealed partial class SettingsPageViewModel : ObservableObject
 {
-    private readonly NavigationItemKey[] _disallowedKeys = new NavigationItemKey[] {
-        NavigationItemKey.Settings, NavigationItemKey.About, NavigationItemKey.Console, NavigationItemKey.Home };
+    private readonly NavigationItemKey[] _disallowedKeys = [
+        NavigationItemKey.Settings, NavigationItemKey.About, NavigationItemKey.Console, NavigationItemKey.Home ];
     private readonly ISettingsStorageHelper<string> _configurationStore;
     private readonly IUpdateService _updateService;
     private readonly ILogger<SettingsPageViewModel> _logger;

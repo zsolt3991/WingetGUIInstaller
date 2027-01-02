@@ -8,14 +8,14 @@ public class TabularDataDecoderTests
     [Fact]
     public void ParseResultsTable_ParsesRegularTableRows()
     {
-        string[] commandOutput = new[]
-        {
+        string[] commandOutput =
+        [
             "Name            Id                  Version  Available    Source",
             "----------------------------------------------------------------",
             "AppA            AppA.Id             1.0      1.1          sourceA",
             "AppB            AppB.Id             2.0      2.1          sourceA",
             "2 upgrades available."
-        };
+        ];
 
         var rows = TabularDataDecoder.ParseResultsTable<WingetPackageEntry>(commandOutput).ToList();
 
@@ -27,15 +27,15 @@ public class TabularDataDecoderTests
     [Fact]
     public void ParseResultsTable_IgnoresTrailingNonTableSummaryLines()
     {
-        string[] commandOutput = new[]
-        {
+        string[] commandOutput =
+        [
             "Name            Id                  Version  Available    Source",
             "----------------------------------------------------------------",
             "AppA            AppA.Id             1.0      1.1          sourceA",
             "AppB            AppB.Id             2.0      2.1          sourceA",
             "4 upgrades available.",
             "1 package(s) have version numbers that cannot be determined. Use --include-unknown to see all results."
-        };
+        ];
 
         var rows = TabularDataDecoder.ParseResultsTable<WingetPackageEntry>(commandOutput).ToList();
 
@@ -47,13 +47,13 @@ public class TabularDataDecoderTests
     [Fact]
     public void ParseResultsTable_ParsesPackageSources()
     {
-        string[] commandOutput = new[]
-        {
+        string[] commandOutput =
+        [
             "Name".PadRight(9) + "Argument".PadRight(45) + "Type",
             new string('-', 58),
             "sourceA".PadRight(9) + "https://source-a.example.test/path".PadRight(45) + "Provider.TypeA",
             "sourceB".PadRight(9) + "https://source-b.example.test/path".PadRight(45) + "Provider.TypeB"
-        };
+        ];
 
         var rows = TabularDataDecoder.ParseResultsTable<WingetPackageSource>(commandOutput).ToList();
 
@@ -69,12 +69,12 @@ public class TabularDataDecoderTests
     [Fact]
     public void ParseResultsTable_IgnoresColumnsWithoutMatchingProperties()
     {
-        string[] commandOutput = new[]
-        {
+        string[] commandOutput =
+        [
             "Name            Id                  Version  Available    Source  Pinned",
             "------------------------------------------------------------------------",
             "AppA            AppA.Id             1.0      1.1          sourceA true"
-        };
+        ];
 
         var rows = TabularDataDecoder.ParseResultsTable<WingetPackageEntry>(commandOutput).ToList();
 
@@ -86,12 +86,12 @@ public class TabularDataDecoderTests
     public void ParseResultsTable_ParsesUnicodeWhitespaceAndTextElements()
     {
         const string emSpace = "\u2003";
-        string[] commandOutput = new[]
-        {
+        string[] commandOutput =
+        [
             $"Name{emSpace}{emSpace}{emSpace}Id{emSpace}{emSpace}{emSpace}{emSpace}Version{emSpace}{emSpace}{emSpace}Available{emSpace}{emSpace}{emSpace}Source",
             new string('-', 50),
             $"Café{emSpace}{emSpace}{emSpace}Foo.😀{"1.0".PadRight(10, '\u2003')}{"1.1".PadRight(12, '\u2003')}sourceA"
-        };
+        ];
 
         WingetPackageEntry package = Assert.Single(TabularDataDecoder.ParseResultsTable<WingetPackageEntry>(commandOutput));
 
@@ -101,12 +101,12 @@ public class TabularDataDecoderTests
     [Fact]
     public void ParseResultsTable_ParsesDoubleWidthCharacters()
     {
-        string[] commandOutput = new[]
-        {
+        string[] commandOutput =
+        [
             "Name".PadRight(16) + "Id".PadRight(34) + "Version".PadRight(13) + "Source",
             new string('-', 69),
             "应用程序" + new string(' ', 8) + "Example.Publisher.App".PadRight(34) + "2.10.91.91".PadRight(13) + "sourceA"
-        };
+        ];
 
         WingetPackageEntry package = Assert.Single(TabularDataDecoder.ParseResultsTable<WingetPackageEntry>(commandOutput));
 
@@ -120,12 +120,12 @@ public class TabularDataDecoderTests
     [Fact]
     public void ParseResultsTable_ParsesFullyDoubleWidthColumns()
     {
-        string[] commandOutput = new[]
-        {
+        string[] commandOutput =
+        [
             "Name".PadRight(16) + "Id".PadRight(34) + "Version".PadRight(13) + "Source",
             new string('-', 69),
             "应用程序测试甲乙" + "Example.Publisher.App".PadRight(34) + "2.10.91.91".PadRight(13) + "sourceA"
-        };
+        ];
 
         WingetPackageEntry package = Assert.Single(TabularDataDecoder.ParseResultsTable<WingetPackageEntry>(commandOutput));
 
@@ -138,13 +138,13 @@ public class TabularDataDecoderTests
     [Fact]
     public void ParseResultsTable_ReturnsRowsBeforeMalformedText()
     {
-        string[] commandOutput = new[]
-        {
+        string[] commandOutput =
+        [
             "Name".PadRight(16) + "Id".PadRight(34) + "Version".PadRight(13) + "Source",
             new string('-', 69),
             "AppA".PadRight(16) + "Example.AppA".PadRight(34) + "1.0".PadRight(13) + "sourceA",
             new string('\uD800', 16) + "Example.Invalid".PadRight(34) + "1.0".PadRight(13) + "sourceA"
-        };
+        ];
 
         WingetPackageEntry package = Assert.Single(TabularDataDecoder.ParseResultsTable<WingetPackageEntry>(commandOutput));
 
