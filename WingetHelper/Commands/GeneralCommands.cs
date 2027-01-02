@@ -4,15 +4,15 @@ namespace WingetHelper.Commands;
 
 public static class GeneralCommands
 {
-    public static WingetCommandMetadata<Version> GetWingetVersion()
+    public static WingetCommandMetadata<Version?> GetWingetVersion()
     {
-        return new WingetCommandMetadata<Version>("--version")
+        return new WingetCommandMetadata<Version?>("--version")
             .ConfigureResultDecoder(commandResult => ExpressionDataDecoder.ParseResultsVersion(commandResult));
     }
 
-    public static WingetCommandMetadata<object> CustomWingetCommand(string[] arguments, bool requiresAdmin = false)
+    public static WingetCommandMetadata<object?> CustomWingetCommand(string[] arguments, bool requiresAdmin = false)
     {
-        var command = new WingetCommandMetadata<object>(arguments);
+        var command = new WingetCommandMetadata<object?>(arguments);
 
         if (requiresAdmin)
         {

@@ -22,13 +22,13 @@ public sealed partial class PackageDetailsView : UserControl
         InitializeComponent();
     }
 
-    public PackageDetailsViewModel PackageDetails
+    public PackageDetailsViewModel? PackageDetails
     {
         get => GetValue(PackageDetailsProperty) as PackageDetailsViewModel;
         set => SetValue(PackageDetailsProperty, value);
     }
 
-    public ICommand MoreButtonCommand
+    public ICommand? MoreButtonCommand
     {
         get => GetValue(MoreButtonCommandProperty) as ICommand;
         set => SetValue(MoreButtonCommandProperty, value);

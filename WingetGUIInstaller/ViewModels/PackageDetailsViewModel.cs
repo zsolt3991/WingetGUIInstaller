@@ -15,49 +15,49 @@ public sealed partial class PackageDetailsViewModel(WingetPackageDetails wingetP
     public partial string PackageId { get; set; } = wingetPackageDetails.Id;
 
     [ObservableProperty]
-    public partial string Moniker { get; set; } = wingetPackageDetails.Moniker;
+    public partial string? Moniker { get; set; } = wingetPackageDetails.Moniker;
 
     [ObservableProperty]
-    public partial string Version { get; set; } = wingetPackageDetails.Version;
+    public partial string? Version { get; set; } = wingetPackageDetails.Version;
 
     [ObservableProperty]
-    public partial string Publisher { get; set; } = wingetPackageDetails.Publisher;
+    public partial string? Publisher { get; set; } = wingetPackageDetails.Publisher;
 
     [ObservableProperty]
-    public partial Uri PublisherURL { get; set; } = !string.IsNullOrEmpty(wingetPackageDetails.Publisher_Url) ? new Uri(wingetPackageDetails.Publisher_Url) : default;
+    public partial Uri? PublisherURL { get; set; } = !string.IsNullOrEmpty(wingetPackageDetails.Publisher_Url) ? new Uri(wingetPackageDetails.Publisher_Url) : null;
 
     [ObservableProperty]
-    public partial Uri PublisherSupportURL { get; set; } = !string.IsNullOrEmpty(wingetPackageDetails.Publisher_Support_Url) ? new Uri(wingetPackageDetails.Publisher_Support_Url) : default;
+    public partial Uri? PublisherSupportURL { get; set; } = !string.IsNullOrEmpty(wingetPackageDetails.Publisher_Support_Url) ? new Uri(wingetPackageDetails.Publisher_Support_Url) : null;
 
     [ObservableProperty]
-    public partial string PackageAuthor { get; set; } = wingetPackageDetails.Author;
+    public partial string? PackageAuthor { get; set; } = wingetPackageDetails.Author;
 
     [ObservableProperty]
-    public partial Uri PackageURL { get; set; } = !string.IsNullOrEmpty(wingetPackageDetails.Homepage) ? new Uri(wingetPackageDetails.Homepage) : default;
+    public partial Uri? PackageURL { get; set; } = !string.IsNullOrEmpty(wingetPackageDetails.Homepage) ? new Uri(wingetPackageDetails.Homepage) : null;
 
     [ObservableProperty]
-    public partial string License { get; set; } = wingetPackageDetails.License;
+    public partial string? License { get; set; } = wingetPackageDetails.License;
 
     [ObservableProperty]
-    public partial Uri LicenseURL { get; set; } = !string.IsNullOrEmpty(wingetPackageDetails.License_Url) ? new Uri(wingetPackageDetails.License_Url) : default;
+    public partial Uri? LicenseURL { get; set; } = !string.IsNullOrEmpty(wingetPackageDetails.License_Url) ? new Uri(wingetPackageDetails.License_Url) : null;
 
     [ObservableProperty]
-    public partial Uri PrivacyURL { get; set; } = !string.IsNullOrEmpty(wingetPackageDetails.Privacy_Url) ? new Uri(wingetPackageDetails.Privacy_Url) : default;
+    public partial Uri? PrivacyURL { get; set; } = !string.IsNullOrEmpty(wingetPackageDetails.Privacy_Url) ? new Uri(wingetPackageDetails.Privacy_Url) : null;
 
     [ObservableProperty]
-    public partial string Copyright { get; set; } = wingetPackageDetails.Copyright;
+    public partial string? Copyright { get; set; } = wingetPackageDetails.Copyright;
 
     [ObservableProperty]
-    public partial Uri CopyrightURL { get; set; } = !string.IsNullOrEmpty(wingetPackageDetails.Copyright_Url) ? new Uri(wingetPackageDetails.Copyright_Url) : default;
+    public partial Uri? CopyrightURL { get; set; } = !string.IsNullOrEmpty(wingetPackageDetails.Copyright_Url) ? new Uri(wingetPackageDetails.Copyright_Url) : null;
 
     [ObservableProperty]
-    public partial string Description { get; set; } = wingetPackageDetails.Description;
+    public partial string? Description { get; set; } = wingetPackageDetails.Description;
 
     [ObservableProperty]
-    public partial string ReleaseNotes { get; set; } = wingetPackageDetails.Release_Notes;
+    public partial string? ReleaseNotes { get; set; } = wingetPackageDetails.Release_Notes;
 
     [ObservableProperty]
-    public partial Uri ReleaseNotesUrl { get; set; } = !string.IsNullOrEmpty(wingetPackageDetails.Release_Notes_Url) ? new Uri(wingetPackageDetails.Release_Notes_Url) : default;
+    public partial Uri? ReleaseNotesUrl { get; set; } = !string.IsNullOrEmpty(wingetPackageDetails.Release_Notes_Url) ? new Uri(wingetPackageDetails.Release_Notes_Url) : null;
 
     [ObservableProperty]
     public partial ObservableCollection<PackageTagViewModel> Tags { get; set; } = wingetPackageDetails.Tags?.Count > 0

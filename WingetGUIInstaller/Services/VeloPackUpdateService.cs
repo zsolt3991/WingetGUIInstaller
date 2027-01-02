@@ -15,10 +15,10 @@ namespace WingetGUIInstaller.Services;
 public sealed class VeloPackUpdateService : IUpdateService
 {
     private readonly ILogger<VeloPackUpdateService> _logger;
-    private UpdateManager _updateManager;
+    private UpdateManager? _updateManager;
     private readonly object _updateManagerLock = new();
 
-    public VeloPackUpdateService(ILogger<VeloPackUpdateService> logger = null)
+    public VeloPackUpdateService(ILogger<VeloPackUpdateService>? logger = null)
     {
         _logger = logger ?? NullLogger<VeloPackUpdateService>.Instance;
         _logger.LogInformation("VeloPackUpdateService initialized");
@@ -67,7 +67,7 @@ public sealed class VeloPackUpdateService : IUpdateService
                 return new VeloPackUpdateResponse { IsUpdateAvailable = false };
             }
 
-            UpdateInfo updateInfo = await _updateManager.CheckForUpdatesAsync();
+            UpdateInfo? updateInfo = await _updateManager.CheckForUpdatesAsync();
 
             if (updateInfo == null)
             {
@@ -75,12 +75,11 @@ public sealed class VeloPackUpdateService : IUpdateService
                 return new VeloPackUpdateResponse { IsUpdateAvailable = false };
             }
 
-            SemanticVersion targetVersion = updateInfo.TargetFullRelease?.Version;
-            if (targetVersion != null)
+            if (updateInfo.TargetFullRelease is { Version: { } targetVersion } targetRelease)
             {
                 _logger.LogInformation("Update available: Version {NewVersion}", targetVersion);
 
-                string changeLog = updateInfo.TargetFullRelease?.NotesMarkdown ??
+                string changeLog = targetRelease.NotesMarkdown ??
                                    $"Update available: {targetVersion}";
 
                 return new VeloPackUpdateResponse(
@@ -105,7 +104,7 @@ public sealed class VeloPackUpdateService : IUpdateService
         }
     }
 
-    public async Task InstallUpdateAsync(Uri updateUri)
+    public async Task InstallUpdateAsync(Uri? updateUri)
     {
         try
         {
@@ -119,19 +118,19 @@ public sealed class VeloPackUpdateService : IUpdateService
                 return;
             }
 
-            UpdateInfo updateInfo = await _updateManager.CheckForUpdatesAsync();
+            UpdateInfo? updateInfo = await _updateManager.CheckForUpdatesAsync();
 
-            if (updateInfo?.TargetFullRelease == null)
+            if (updateInfo?.TargetFullRelease is not { } targetRelease)
             {
                 _logger.LogWarning("No update available for installation");
                 return;
             }
 
-            _logger.LogInformation("Downloading VeloPack update {Version}", updateInfo.TargetFullRelease.Version);
+            _logger.LogInformation("Downloading VeloPack update {Version}", targetRelease.Version);
             await _updateManager.DownloadUpdatesAsync(updateInfo);
 
-            _logger.LogInformation("Applying VeloPack update {Version} and restarting", updateInfo.TargetFullRelease.Version);
-            _updateManager.ApplyUpdatesAndRestart(updateInfo.TargetFullRelease, null);
+            _logger.LogInformation("Applying VeloPack update {Version} and restarting", targetRelease.Version);
+            _updateManager.ApplyUpdatesAndRestart(targetRelease, null);
             _logger.LogInformation("VeloPack update apply request submitted");
         }
         catch (Exception ex)

@@ -20,12 +20,12 @@ internal static partial class ExpressionDataDecoder
         return commandResult.Any(line => line.Contains("successfully uninstalled", StringComparison.InvariantCultureIgnoreCase));
     }
 
-    internal static Version ParseResultsVersion(IEnumerable<string> commandResult)
+    internal static Version? ParseResultsVersion(IEnumerable<string> commandResult)
     {
-        var version = default(Version);
+        Version? version = null;
         if (commandResult.Count() == 1)
         {
-            string versionString = commandResult.FirstOrDefault();
+            string? versionString = commandResult.FirstOrDefault();
             if (!string.IsNullOrEmpty(versionString))
             {
                 version = new Version(versionString.Replace("v", ""));
@@ -34,7 +34,7 @@ internal static partial class ExpressionDataDecoder
         return version;
     }
 
-    internal static WingetPackageDetails ParseDetailsResponse(IEnumerable<string> output)
+    internal static WingetPackageDetails? ParseDetailsResponse(IEnumerable<string> output)
     {
         output = output.Where(line => !string.IsNullOrEmpty(line));
         int currentIndex = 0;
@@ -44,7 +44,7 @@ internal static partial class ExpressionDataDecoder
             // Reached results not found line and should return early
             if (line.StartsWith("no", StringComparison.InvariantCultureIgnoreCase))
             {
-                return default;
+                return null;
             }
             Match match = FoundResultRegex().Match(line);
             // Reached results found line
@@ -59,6 +59,6 @@ internal static partial class ExpressionDataDecoder
             currentIndex++;
         }
 
-        return default;
+        return null;
     }
 }

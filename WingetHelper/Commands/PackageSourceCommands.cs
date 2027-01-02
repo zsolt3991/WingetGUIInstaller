@@ -5,7 +5,7 @@ namespace WingetHelper.Commands;
 
 public static class PackageSourceCommands
 {
-    public static WingetCommandMetadata<object> AddPackageSource(string name, string argument, string sourceType)
+    public static WingetCommandMetadata<object> AddPackageSource(string name, string argument, string? sourceType)
     {
         WingetCommandMetadata<object> command = new WingetCommandMetadata<object>("source", "add", "-n", name, "-a", argument)
             .ConfigureResultDecoder(commandResult => commandResult)

@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using CommunityToolkit.Common.Extensions;
 using CommunityToolkit.Helpers;
 using CommunityToolkit.Mvvm.DependencyInjection;
@@ -68,7 +69,7 @@ public sealed partial class HomePage : Page
     }
 
     private void RequestTopLevelNavigation(NavigationItemKey navigationItemKey,
-        NavigationTransitionInfo transitionInfo = default, object args = default)
+        NavigationTransitionInfo? transitionInfo = null, object? args = null)
     {
         if (!IsLoaded)
         {
@@ -86,7 +87,7 @@ public sealed partial class HomePage : Page
 
     private void ContentFrame_Navigated(object sender, NavigationEventArgs e)
     {
-        if (!TryGetNavigationItem(NavView, e.SourcePageType, out NavigationViewItem navigationItem))
+        if (!TryGetNavigationItem(NavView, e.SourcePageType, out NavigationViewItem? navigationItem))
         {
             return;
         }
@@ -104,30 +105,36 @@ public sealed partial class HomePage : Page
         SetSelectedItemWithoutNavigation(NavView, navigationItem, NavView_SelectionChnage);
     }
 
-    private static bool TryGetNavigationItem(NavigationView navigationView, Type pageType, out NavigationViewItem navigationItem)
+    private static bool TryGetNavigationItem(NavigationView navigationView, Type pageType, [NotNullWhen(true)] out NavigationViewItem? navigationItem)
     {
-        navigationItem = default;
-        if (pageType == default)
+        navigationItem = null;
+        if (pageType is null)
         {
             return false;
         }
 
-        NavigationKeyAttribute keyAttribute = pageType.GetCustomAttributes(typeof(NavigationKeyAttribute), false)
+        NavigationKeyAttribute? keyAttribute = pageType.GetCustomAttributes(typeof(NavigationKeyAttribute), false)
             .OfType<NavigationKeyAttribute>()
             .FirstOrDefault();
-        if (keyAttribute == default)
+        if (keyAttribute is null)
         {
             return false;
         }
 
         var navigationItemKey = (NavigationItemKey)keyAttribute.NavigationItemKey;
-        navigationItem = navigationView.MenuItems
+        NavigationViewItem? foundNavigationItem = navigationView.MenuItems
             .Concat(navigationView.FooterMenuItems)
             .OfType<NavigationViewItem>()
             .FirstOrDefault(navItem => Enum.TryParse<NavigationItemKey>(navItem.Tag?.ToString(), out NavigationItemKey navItemTag)
                 && navItemTag == navigationItemKey);
 
-        return navigationItem != default;
+        if (foundNavigationItem is null)
+        {
+            return false;
+        }
+
+        navigationItem = foundNavigationItem;
+        return true;
     }
 
     private static void SetSelectedItemWithoutNavigation(NavigationView navigationView, NavigationViewItem navigationItem,
@@ -145,7 +152,7 @@ public sealed partial class HomePage : Page
     }
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "Parameters are required by the event handler delegate.")]
-    private async void ViewModel_PropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
+    private async void ViewModel_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(ViewModel.IsUpdateAvailable))
         {

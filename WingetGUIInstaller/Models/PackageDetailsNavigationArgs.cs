@@ -4,6 +4,6 @@ namespace WingetGUIInstaller.Models;
 
 internal sealed class PackageDetailsNavigationArgs
 {
-    public string PackageId { get; set; }
+    public required string PackageId { get; init; }
     public AvailableOperation AvailableOperation { get; set; }
 }

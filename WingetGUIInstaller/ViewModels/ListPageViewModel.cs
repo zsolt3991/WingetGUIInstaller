@@ -99,7 +99,7 @@ public sealed partial class ListPageViewModel : ObservableObject,
         _packages.Where(p => p.IsSelected).Any(p => !string.IsNullOrEmpty(p.Available)) :
         SelectedPackage != default && !string.IsNullOrEmpty(SelectedPackage.Available);
 
-    public void OnNavigatedTo(object parameter)
+    public void OnNavigatedTo(object? parameter)
     {
         BackroundTaskUtils.RunInBackground(() => LoadInstalledPackages(false));
     }
@@ -257,8 +257,8 @@ public sealed partial class ListPageViewModel : ObservableObject,
             DetailsLoading = true;
         });
 
-        WingetPackageDetails details = await _packageDetailsCache.GetPackageDetails(value.Id);
-        if (details != default)
+        WingetPackageDetails? details = await _packageDetailsCache.GetPackageDetails(value.Id);
+        if (details is not null)
         {
             _dispatcherQueue.TryEnqueue(() =>
             {
@@ -278,7 +278,7 @@ public sealed partial class ListPageViewModel : ObservableObject,
         _dispatcherQueue.TryEnqueue(() => LoadingText = _resourceLoader.GetString(progess.GetResourceKey()));
     }
 
-    private void Packages_CollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
+    private void Packages_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
         if (e.Action == NotifyCollectionChangedAction.Add && e.NewItems != default)
         {
@@ -309,7 +309,7 @@ public sealed partial class ListPageViewModel : ObservableObject,
         UninstallPackagesCommand.NotifyCanExecuteChanged();
     }
 
-    private void OnPackagePropertyChanged(object sender, PropertyChangedEventArgs e)
+    private void OnPackagePropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         switch (e.PropertyName)
         {

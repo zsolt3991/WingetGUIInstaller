@@ -10,8 +10,8 @@ public class ExclusionsManager(ISettingsStorageHelper<string> configurationStore
 {
     private readonly ISettingsStorageHelper<string> _configurationStore = configurationStore;
     private readonly ILogger<ExclusionsManager> _logger = logger;
-    private List<string> _excludedPackageIds;
-    private List<string> _excludedPackageSources;
+    private List<string>? _excludedPackageIds;
+    private List<string>? _excludedPackageSources;
 
     public bool ExcludedPackagesEnabled => _configurationStore
         .GetValueOrDefault(ConfigurationPropertyKeys.ExcludedPackagesEnabled, ConfigurationPropertyKeys.ExcludedPackagesEnabledDefaultValue);
@@ -34,15 +34,12 @@ public class ExclusionsManager(ISettingsStorageHelper<string> configurationStore
 
     public bool AddPackageExclusion(string exclusionId)
     {
-        if (_excludedPackageIds == default)
-        {
-            _excludedPackageIds = LoadPackageExclusionList();
-        }
-        if (!_excludedPackageIds.Contains(exclusionId))
+        List<string> excludedPackageIds = _excludedPackageIds ??= LoadPackageExclusionList();
+        if (!excludedPackageIds.Contains(exclusionId))
         {
             _logger.LogInformation("Excluding package: {PackageId}", exclusionId);
-            _excludedPackageIds.Add(exclusionId);
-            SavePackageExclusionList(_excludedPackageIds);
+            excludedPackageIds.Add(exclusionId);
+            SavePackageExclusionList(excludedPackageIds);
             return true;
         }
         return false;
@@ -50,15 +47,12 @@ public class ExclusionsManager(ISettingsStorageHelper<string> configurationStore
 
     public bool RemovePackageExclusion(string exclusionId)
     {
-        if (_excludedPackageIds == default)
-        {
-            _excludedPackageIds = LoadPackageExclusionList();
-        }
-        if (_excludedPackageIds.Contains(exclusionId))
+        List<string> excludedPackageIds = _excludedPackageIds ??= LoadPackageExclusionList();
+        if (excludedPackageIds.Contains(exclusionId))
         {
             _logger.LogInformation("Removing exclusion for package: {PackageId}", exclusionId);
-            _excludedPackageIds.Remove(exclusionId);
-            SavePackageExclusionList(_excludedPackageIds);
+            excludedPackageIds.Remove(exclusionId);
+            SavePackageExclusionList(excludedPackageIds);
             return true;
         }
         return false;
@@ -66,11 +60,8 @@ public class ExclusionsManager(ISettingsStorageHelper<string> configurationStore
 
     public bool IsPackageExcluded(string exclusionId, bool overrideFeatureEnabled = false)
     {
-        if (_excludedPackageIds == default)
-        {
-            _excludedPackageIds = LoadPackageExclusionList();
-        }
-        if (_excludedPackageIds.Contains(exclusionId))
+        List<string> excludedPackageIds = _excludedPackageIds ??= LoadPackageExclusionList();
+        if (excludedPackageIds.Contains(exclusionId))
         {
             return overrideFeatureEnabled || ExcludedPackagesEnabled;
         }
@@ -79,15 +70,12 @@ public class ExclusionsManager(ISettingsStorageHelper<string> configurationStore
 
     public bool AddPackageSourceExclusion(string packageSourceName)
     {
-        if (_excludedPackageSources == default)
-        {
-            _excludedPackageSources = LoadPackageSourceExclusionList();
-        }
-        if (!_excludedPackageSources.Contains(packageSourceName))
+        List<string> excludedPackageSources = _excludedPackageSources ??= LoadPackageSourceExclusionList();
+        if (!excludedPackageSources.Contains(packageSourceName))
         {
             _logger.LogInformation("Excluding package source: {PackageSource}", packageSourceName);
-            _excludedPackageSources.Add(packageSourceName);
-            SavePackageSourceExclusionList(_excludedPackageSources);
+            excludedPackageSources.Add(packageSourceName);
+            SavePackageSourceExclusionList(excludedPackageSources);
             return true;
         }
         return false;
@@ -95,13 +83,9 @@ public class ExclusionsManager(ISettingsStorageHelper<string> configurationStore
 
     public bool RemovePackageSourceExclusion(string packageSourceName)
     {
-        if (_excludedPackageSources == default)
+        List<string> excludedPackageSources = _excludedPackageSources ??= LoadPackageSourceExclusionList();
+        if (excludedPackageSources.Contains(packageSourceName))
         {
-            _excludedPackageSources = LoadPackageSourceExclusionList();
-        }
-        if (_excludedPackageSources.Contains(packageSourceName))
-        {
-
             _logger.LogInformation("Removing exclusion for package source: {PackageSource}", packageSourceName);
             _excludedPackageSources.Remove(packageSourceName);
             SavePackageSourceExclusionList(_excludedPackageIds);
@@ -112,11 +96,8 @@ public class ExclusionsManager(ISettingsStorageHelper<string> configurationStore
 
     public bool IsPackageSourceExcluded(string packageSourceName, bool overrideFeatureEnabled = false)
     {
-        if (_excludedPackageSources == default)
-        {
-            _excludedPackageSources = LoadPackageSourceExclusionList();
-        }
-        if (_excludedPackageSources.Contains(packageSourceName))
+        List<string> excludedPackageSources = _excludedPackageSources ??= LoadPackageSourceExclusionList();
+        if (excludedPackageSources.Contains(packageSourceName))
         {
             return overrideFeatureEnabled || ExcludedPackageSourcesEnabled;
         }
@@ -125,7 +106,7 @@ public class ExclusionsManager(ISettingsStorageHelper<string> configurationStore
 
     private List<string> LoadPackageExclusionList()
     {
-        string storedIds = _configurationStore.GetValueOrDefault(ConfigurationPropertyKeys.ExcludedPackageIds,
+        string? storedIds = _configurationStore.GetValueOrDefault(ConfigurationPropertyKeys.ExcludedPackageIds,
             ConfigurationPropertyKeys.ExcludedPackageIdsDefaultValue);
 
         if (string.IsNullOrEmpty(storedIds))
@@ -133,7 +114,7 @@ public class ExclusionsManager(ISettingsStorageHelper<string> configurationStore
             return new List<string>();
         }
 
-        return JsonSerializer.Deserialize<List<string>>(storedIds);
+        return JsonSerializer.Deserialize<List<string>>(storedIds) ?? [];
     }
 
     private void SavePackageExclusionList(List<string> exclusionList)
@@ -144,7 +125,7 @@ public class ExclusionsManager(ISettingsStorageHelper<string> configurationStore
 
     private List<string> LoadPackageSourceExclusionList()
     {
-        string storedSources = _configurationStore.GetValueOrDefault(ConfigurationPropertyKeys.DisabledPackageSources,
+        string? storedSources = _configurationStore.GetValueOrDefault(ConfigurationPropertyKeys.DisabledPackageSources,
             ConfigurationPropertyKeys.DisabledPackageSourcesDefaultValue);
 
         if (string.IsNullOrEmpty(storedSources))
@@ -152,7 +133,7 @@ public class ExclusionsManager(ISettingsStorageHelper<string> configurationStore
             return new List<string>();
         }
 
-        return JsonSerializer.Deserialize<List<string>>(storedSources);
+        return JsonSerializer.Deserialize<List<string>>(storedSources) ?? [];
     }
 
     private void SavePackageSourceExclusionList(List<string> packageSources)

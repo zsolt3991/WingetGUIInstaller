@@ -65,7 +65,7 @@ public sealed partial class HomePageViewModel : ObservableObject
 
     public bool IsUpdateAvailable => Update?.IsUpdateAvailable ?? false;
 
-    public Version UpdateVersion => Update?.UpdateVersion ?? default;
+    public Version? UpdateVersion => Update?.UpdateVersion;
 
     public string UpdateChangeLog => Update?.ChangeLog ?? string.Empty;
 

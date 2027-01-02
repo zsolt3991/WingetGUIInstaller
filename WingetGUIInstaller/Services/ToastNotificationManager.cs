@@ -114,7 +114,7 @@ public sealed class ToastNotificationManager
     internal void HandleToastActivation(AppNotificationActivatedEventArgs notificationArgs)
     {
         _logger.LogDebug("Handling Toast Activation");
-        if (notificationArgs.Arguments.TryGetValue("redirect", out string redirectLocationString)
+        if (notificationArgs.Arguments.TryGetValue("redirect", out string? redirectLocationString)
             && Enum.TryParse<NavigationItemKey>(redirectLocationString, false, out NavigationItemKey redirectLocation))
         {
             _logger.LogInformation("Handling Toast Activation: Redirect: {NavigationKey}", redirectLocation);

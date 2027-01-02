@@ -154,7 +154,7 @@ public sealed partial class RecommendationsPageViewModel : ObservableObject, INa
         _dispatcherQueue.TryEnqueue(() => LoadingText = progess.ToString());
     }
 
-    private void Packages_CollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
+    private void Packages_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
         if (e.Action == NotifyCollectionChangedAction.Add && e.NewItems != default)
         {
@@ -194,10 +194,11 @@ public sealed partial class RecommendationsPageViewModel : ObservableObject, INa
     private static IReadOnlyList<RecommendedItem> LoadRecommendationsFile()
     {
         return JsonSerializer.Deserialize<List<RecommendedItem>>(File.ReadAllText(
-            Path.Combine(Path.GetDirectoryName(AppContext.BaseDirectory) ?? string.Empty, "recommended.json")), JsonDeserializerOptions);
+            Path.Combine(Path.GetDirectoryName(AppContext.BaseDirectory) ?? string.Empty, "recommended.json")), JsonDeserializerOptions)
+            ?? throw new InvalidDataException("The recommendations file did not contain a list.");
     }
 
-    private void OnPackagePropertyChanged(object sender, PropertyChangedEventArgs e)
+    private void OnPackagePropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         switch (e.PropertyName)
         {
@@ -211,7 +212,7 @@ public sealed partial class RecommendationsPageViewModel : ObservableObject, INa
         }
     }
 
-    public void OnNavigatedTo(object parameter)
+    public void OnNavigatedTo(object? parameter)
     {
         BackroundTaskUtils.RunInBackground(() => LoadRecommendedItemsAsync());
     }

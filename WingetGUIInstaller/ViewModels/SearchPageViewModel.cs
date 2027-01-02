@@ -43,10 +43,10 @@ public sealed partial class SearchPageViewModel : ObservableObject,
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SearchQueryValid))]
     [NotifyCanExecuteChangedFor(nameof(SearchPackagesCommand))]
-    public partial string SearchQuery { get; set; }
+    public partial string SearchQuery { get; set; } = string.Empty;
 
     [ObservableProperty]
-    public partial string LoadingText { get; set; }
+    public partial string LoadingText { get; set; } = string.Empty;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ViewPackageDetailsCommand))]
@@ -59,13 +59,13 @@ public sealed partial class SearchPageViewModel : ObservableObject,
     public partial AdvancedCollectionView PackagesView { get; set; }
 
     [ObservableProperty]
-    public partial PackageDetailsViewModel SelectedPackageDetails { get; set; }
+    public partial PackageDetailsViewModel? SelectedPackageDetails { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SelectedCount))]
     [NotifyPropertyChangedFor(nameof(CanInstallSelected))]
     [NotifyCanExecuteChangedFor(nameof(InstallSelectedPackagesCommand))]
-    public partial WingetPackageViewModel SelectedPackage { get; set; }
+    public partial WingetPackageViewModel? SelectedPackage { get; set; }
 
     public SearchPageViewModel(DispatcherQueue dispatcherQueue, ToastNotificationManager notificationManager,
         PackageCache packageCache, PackageManager packageManager, INavigationService<NavigationItemKey> navigationService,
@@ -125,7 +125,7 @@ public sealed partial class SearchPageViewModel : ObservableObject,
         BackroundTaskUtils.RunInBackground(() => SerchPackagesAsync(SearchQuery, false));
     }
 
-    partial void OnSelectedPackageChanged(WingetPackageViewModel value)
+    partial void OnSelectedPackageChanged(WingetPackageViewModel? value)
     {
         BackroundTaskUtils.RunInBackground(() => FetchPackageDetailsAsync(value));
     }
@@ -178,10 +178,9 @@ public sealed partial class SearchPageViewModel : ObservableObject,
         await SerchPackagesAsync(SearchQuery, true);
     }
 
-    private async Task FetchPackageDetailsAsync(WingetPackageViewModel value)
+    private async Task FetchPackageDetailsAsync(WingetPackageViewModel? value)
     {
-        // Clear the details if value is null
-        if (value == default)
+        if (value is null)
         {
             _dispatcherQueue.TryEnqueue(() =>
             {
@@ -208,8 +207,8 @@ public sealed partial class SearchPageViewModel : ObservableObject,
             DetailsLoading = true;
         });
 
-        WingetPackageDetails details = await _packageDetailsCache.GetPackageDetails(value.Id);
-        if (details != default)
+        WingetPackageDetails? details = await _packageDetailsCache.GetPackageDetails(value.Id);
+        if (details is not null)
         {
             _dispatcherQueue.TryEnqueue(() =>
             {
@@ -229,7 +228,7 @@ public sealed partial class SearchPageViewModel : ObservableObject,
         _dispatcherQueue.TryEnqueue(() => LoadingText = _resourceLoader.GetString(progess.GetResourceKey()));
     }
 
-    private void Packages_CollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
+    private void Packages_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
         if (e.Action == NotifyCollectionChangedAction.Add && e.NewItems != default)
         {
@@ -260,7 +259,7 @@ public sealed partial class SearchPageViewModel : ObservableObject,
         InstallAllPackagesCommand.NotifyCanExecuteChanged();
     }
 
-    private void OnPackagePropertyChanged(object sender, PropertyChangedEventArgs e)
+    private void OnPackagePropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         switch (e.PropertyName)
         {
@@ -308,7 +307,7 @@ public sealed partial class SearchPageViewModel : ObservableObject,
         _ = SearchPackagesAsync();
     }
 
-    public void OnNavigatedTo(object parameter)
+    public void OnNavigatedTo(object? parameter)
     {
         if (parameter is SearchArguments searchArguments && !string.IsNullOrEmpty(searchArguments.TagName))
         {

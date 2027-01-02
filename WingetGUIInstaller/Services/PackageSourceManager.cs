@@ -10,7 +10,7 @@ public sealed class PackageSourceManager(ConsoleOutputCache consoleBuffer, IComm
     private readonly ICommandExecutor _commandExecutor = commandExecutor;
     private readonly ILogger<PackageSourceManager> _logger = logger;
 
-    public async Task AddPackageSource(string packageSourceName, string packageSourceArgument, string packageSourceType = default)
+    public async Task AddPackageSource(string packageSourceName, string packageSourceArgument, string? packageSourceType = null)
     {
         _logger.LogInformation("Adding Package source: {Name} with url: {Url}", packageSourceName, packageSourceArgument);
         WingetCommandMetadata<object> command = PackageSourceCommands.AddPackageSource(packageSourceName, packageSourceArgument, packageSourceType)

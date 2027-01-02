@@ -43,10 +43,10 @@ public sealed partial class UpgradePageViewModel : ObservableObject,
     public partial bool IsLoading { get; set; }
 
     [ObservableProperty]
-    public partial string FilterText { get; set; }
+    public partial string FilterText { get; set; } = string.Empty;
 
     [ObservableProperty]
-    public partial string LoadingText { get; set; }
+    public partial string LoadingText { get; set; } = string.Empty;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ViewPackageDetailsCommand))]
@@ -94,7 +94,7 @@ public sealed partial class UpgradePageViewModel : ObservableObject,
 
     public bool CanUpgradeSelected => SelectedCount > 0;
 
-    public void OnNavigatedTo(object parameter)
+    public void OnNavigatedTo(object? parameter)
     {
         BackroundTaskUtils.RunInBackground(() => ListUpgradableItemsAsync(false));
     }
@@ -231,8 +231,8 @@ public sealed partial class UpgradePageViewModel : ObservableObject,
             DetailsLoading = true;
         });
 
-        WingetPackageDetails details = await _packageDetailsCache.GetPackageDetails(value.Id);
-        if (details != default)
+        WingetPackageDetails? details = await _packageDetailsCache.GetPackageDetails(value.Id);
+        if (details is not null)
         {
             _dispatcherQueue.TryEnqueue(() =>
             {
@@ -252,7 +252,7 @@ public sealed partial class UpgradePageViewModel : ObservableObject,
         _dispatcherQueue.TryEnqueue(() => LoadingText = _resourceLoader.GetString(progess.GetResourceKey()));
     }
 
-    private void Packages_CollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
+    private void Packages_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
         if (e.Action == NotifyCollectionChangedAction.Add && e.NewItems != default)
         {
@@ -283,7 +283,7 @@ public sealed partial class UpgradePageViewModel : ObservableObject,
         UpgradeAllPackagesCommand.NotifyCanExecuteChanged();
     }
 
-    private void OnPackagePropertyChanged(object sender, PropertyChangedEventArgs e)
+    private void OnPackagePropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         switch (e.PropertyName)
         {

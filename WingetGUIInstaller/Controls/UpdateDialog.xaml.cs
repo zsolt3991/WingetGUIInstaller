@@ -15,9 +15,9 @@ public partial class UpdateDialog : ContentDialog
     public static readonly DependencyProperty UpdateAvailableProperty = DependencyProperty
         .Register("UpdateAvailable", typeof(bool), typeof(UpdateDialog), new PropertyMetadata(false));
 
-    public Version UpdateVersion
+    public Version? UpdateVersion
     {
-        get => (Version)GetValue(UpdateVersionProperty);
+        get => GetValue(UpdateVersionProperty) as Version;
         set => SetValue(UpdateVersionProperty, value);
     }
 

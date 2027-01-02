@@ -17,7 +17,7 @@ public interface IUpdateService
     /// </summary>
     /// <param name="updateUri">URI to download and install the update from</param>
     /// <returns>Task representing the update operation</returns>
-    Task InstallUpdateAsync(Uri updateUri);
+    Task InstallUpdateAsync(Uri? updateUri);
 }
 
 /// <summary>
@@ -28,7 +28,7 @@ public interface IUpdateResponse
     /// <summary>
     /// New version available (if IsUpdateAvailable is true)
     /// </summary>
-    Version UpdateVersion { get; }
+    Version? UpdateVersion { get; }
 
     /// <summary>
     /// Changelog/release notes in markdown format
@@ -43,5 +43,5 @@ public interface IUpdateResponse
     /// <summary>
     /// URI to download/install the update from
     /// </summary>
-    Uri UpdateUri { get; }
+    Uri? UpdateUri { get; }
 }

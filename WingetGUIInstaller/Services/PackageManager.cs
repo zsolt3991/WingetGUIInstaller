@@ -14,12 +14,12 @@ public sealed class PackageManager(ConsoleOutputCache consoleBuffer, PackageCach
     private readonly ICommandExecutor _commandExecutor = commandExecutor;
     private readonly ILogger<PackageManager> _logger = logger;
 
-    public async Task<bool> InstallPacakge(string packageId, Action<WingetProcessState> progressListener = default)
+    public async Task<bool> InstallPacakge(string packageId, Action<WingetProcessState>? progressListener = null)
     {
         WingetCommandMetadata<bool> command = PackageCommands.InstallPackage(packageId)
             .ConfigureOutputListener(_consoleBuffer.IngestMessage);
 
-        if (progressListener != default)
+        if (progressListener is not null)
         {
             command.ConfigureProgressListener(progressListener);
         }
@@ -33,12 +33,12 @@ public sealed class PackageManager(ConsoleOutputCache consoleBuffer, PackageCach
         return result;
     }
 
-    public async Task<bool> UpgradePackage(string packageId, Action<WingetProcessState> progressListener = default)
+    public async Task<bool> UpgradePackage(string packageId, Action<WingetProcessState>? progressListener = null)
     {
         WingetCommandMetadata<bool> command = PackageCommands.UpgradePackage(packageId)
             .ConfigureOutputListener(_consoleBuffer.IngestMessage);
 
-        if (progressListener != default)
+        if (progressListener is not null)
         {
             command.ConfigureProgressListener(progressListener);
         }
@@ -52,12 +52,12 @@ public sealed class PackageManager(ConsoleOutputCache consoleBuffer, PackageCach
         return result;
     }
 
-    public async Task<bool> RemovePackage(string packageId, Action<WingetProcessState> progressListener = default)
+    public async Task<bool> RemovePackage(string packageId, Action<WingetProcessState>? progressListener = null)
     {
         WingetCommandMetadata<bool> command = PackageCommands.UninstallPackage(packageId)
             .ConfigureOutputListener(_consoleBuffer.IngestMessage);
 
-        if (progressListener != default)
+        if (progressListener is not null)
         {
             command.ConfigureProgressListener(progressListener);
         }
@@ -71,11 +71,11 @@ public sealed class PackageManager(ConsoleOutputCache consoleBuffer, PackageCach
         return result;
     }
 
-    public async Task ExportPackageList(StorageFile outputFile, bool exportVersions, string packageSourceFilter)
+    public async Task ExportPackageList(StorageFile outputFile, bool exportVersions, string? packageSourceFilter)
     {
         _logger.LogInformation("Exporting package list to: {OutputFile}", outputFile.Path);
-        string sourceToExport = !string.IsNullOrEmpty(packageSourceFilter) ? packageSourceFilter : null;
-        WingetCommandMetadata<object> command = PackageListCommands.ExportPackagesToFile(outputFile.Path, exportVersions, false, sourceToExport)
+        string? sourceToExport = !string.IsNullOrEmpty(packageSourceFilter) ? packageSourceFilter : null;
+        WingetCommandMetadata<object?> command = PackageListCommands.ExportPackagesToFile(outputFile.Path, exportVersions, false, sourceToExport)
             .ConfigureOutputListener(_consoleBuffer.IngestMessage);
         await _commandExecutor.ExecuteCommandAsync(command);
 
@@ -84,7 +84,7 @@ public sealed class PackageManager(ConsoleOutputCache consoleBuffer, PackageCach
     public async Task ImportPackageList(StorageFile inputFile, bool importVersions, bool ignoreMissing)
     {
         _logger.LogInformation("Importing package list from: {InputFile}", inputFile.Path);
-        WingetCommandMetadata<object> command = PackageListCommands.ImportPackagesFromFile(inputFile.Path, ignoreMissing, importVersions)
+        WingetCommandMetadata<object?> command = PackageListCommands.ImportPackagesFromFile(inputFile.Path, ignoreMissing, importVersions)
             .ConfigureOutputListener(_consoleBuffer.IngestMessage);
         await _commandExecutor.ExecuteCommandAsync(command);
     }

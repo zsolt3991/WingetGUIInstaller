@@ -18,13 +18,13 @@ public sealed partial class PackageCache(ConsoleOutputCache consoleOutputCache, 
     private readonly ExclusionsManager _exclusionsManager = exclusionsManager;
     private readonly ILogger<PackageCache> _logger = logger;
     private readonly ICommandExecutor _commandExecutor = commandExecutor;
-    private List<WingetPackageEntry> _installedPackages;
-    private List<WingetPackageEntry> _upgradablePackages;
-    private List<WingetPackageEntry> _searchResults;
+    private List<WingetPackageEntry>? _installedPackages;
+    private List<WingetPackageEntry>? _upgradablePackages;
+    private List<WingetPackageEntry>? _searchResults;
     private DateTimeOffset _lastInstalledPackageRefresh;
     private DateTimeOffset _lastUpgrablePackageRefresh;
     private DateTimeOffset _lastSearchTime;
-    private string _lastSerarchQuery;
+    private string? _lastSerarchQuery;
     private bool _installedCacheValidity;
     private bool _updateCacheValidity;
 
@@ -38,14 +38,14 @@ public sealed partial class PackageCache(ConsoleOutputCache consoleOutputCache, 
     public async Task<List<WingetPackageEntry>> GetInstalledPackages(bool forceReload = false,
         bool ignoreSourceExclusion = false, bool ignorePackageExclusion = false)
     {
-        if (_installedPackages == default || forceReload || !_installedCacheValidity ||
+        if (_installedPackages is null || forceReload || !_installedCacheValidity ||
             DateTimeOffset.UtcNow.Subtract(CacheValidityTreshold) >= _lastInstalledPackageRefresh)
         {
             _logger.LogInformation("Installed package cache refresh required. Force: {Force}", forceReload);
             await LoadInstalledPackageList();
         }
 
-        if (_installedPackages == default || _installedPackages.Count == 0)
+        if (_installedPackages is null || _installedPackages.Count == 0)
         {
             _logger.LogWarning("No installed packages available");
             return new List<WingetPackageEntry>();
@@ -57,14 +57,14 @@ public sealed partial class PackageCache(ConsoleOutputCache consoleOutputCache, 
     public async Task<List<WingetPackageEntry>> GetUpgradablePackages(bool forceReload = false,
         bool ignoreSourceExclusion = false, bool ignorePackageExclusion = false)
     {
-        if (_upgradablePackages == default || forceReload || !_updateCacheValidity ||
+        if (_upgradablePackages is null || forceReload || !_updateCacheValidity ||
              DateTimeOffset.UtcNow.Subtract(CacheValidityTreshold) >= _lastUpgrablePackageRefresh)
         {
             _logger.LogInformation("Upgradable package cache refresh required. Force: {Force}", forceReload);
             await LoadUpgradablePackages();
         }
 
-        if (_upgradablePackages == default || _upgradablePackages.Count == 0)
+        if (_upgradablePackages is null || _upgradablePackages.Count == 0)
         {
             _logger.LogWarning("No upgragadable packages available");
             return new List<WingetPackageEntry>();
@@ -76,20 +76,20 @@ public sealed partial class PackageCache(ConsoleOutputCache consoleOutputCache, 
     public async Task<List<WingetPackageEntry>> GetSearchResults(string searchQuery, bool forceReload = false,
         bool ignoreSourceExclusion = false, bool ignorePackageExclusion = false)
     {
-        if (_installedPackages == default || forceReload || !_installedCacheValidity ||
+        if (_installedPackages is null || forceReload || !_installedCacheValidity ||
             DateTimeOffset.UtcNow.Subtract(CacheValidityTreshold) >= _lastInstalledPackageRefresh)
         {
             _logger.LogInformation("Installed package cache refresh required. Force: {Force}", forceReload);
             await LoadInstalledPackageList();
         }
 
-        if (_searchResults == default || forceReload || _lastSerarchQuery != searchQuery ||
+        if (_searchResults is null || forceReload || _lastSerarchQuery != searchQuery ||
             DateTimeOffset.UtcNow.Subtract(CacheValidityTreshold) >= _lastSearchTime)
         {
             await PerformSearchAsync(searchQuery);
         }
 
-        if (_searchResults == default || _searchResults.Count == 0)
+        if (_searchResults is null || _searchResults.Count == 0)
         {
             // Return empty result set
             _logger.LogWarning("No search results for query: {Query}", searchQuery);
@@ -108,9 +108,9 @@ public sealed partial class PackageCache(ConsoleOutputCache consoleOutputCache, 
         // Get all installed packages on the system
         WingetCommandMetadata<IEnumerable<WingetPackageEntry>> command = PackageCommands.GetInstalledPackages()
             .ConfigureOutputListener(_consoleBuffer.IngestMessage);
-        IEnumerable<WingetPackageEntry> commandResult = await _commandExecutor.ExecuteCommandAsync(command);
+        IEnumerable<WingetPackageEntry>? commandResult = await _commandExecutor.ExecuteCommandAsync(command);
 
-        _installedPackages = commandResult != default ? commandResult.ToList() : new List<WingetPackageEntry>();
+        _installedPackages = commandResult?.ToList() ?? [];
         _lastInstalledPackageRefresh = DateTimeOffset.UtcNow;
         _installedCacheValidity = true;
         _logger.LogInformation("Installed package cache refreshed at: {Time} count: {Count}",
@@ -122,9 +122,9 @@ public sealed partial class PackageCache(ConsoleOutputCache consoleOutputCache, 
         // Get only packages that have upgrades available
         WingetCommandMetadata<IEnumerable<WingetPackageEntry>> command = PackageCommands.GetUpgradablePackages()
           .ConfigureOutputListener(_consoleBuffer.IngestMessage);
-        IEnumerable<WingetPackageEntry> commandResult = await _commandExecutor.ExecuteCommandAsync(command);
+        IEnumerable<WingetPackageEntry>? commandResult = await _commandExecutor.ExecuteCommandAsync(command);
 
-        _upgradablePackages = commandResult != default ? commandResult.ToList() : new List<WingetPackageEntry>();
+        _upgradablePackages = commandResult?.ToList() ?? [];
         _lastUpgrablePackageRefresh = DateTimeOffset.UtcNow;
         _updateCacheValidity = true;
         _logger.LogInformation("Upgradable package cache refreshed at: {Time} count: {Count}",
@@ -137,9 +137,9 @@ public sealed partial class PackageCache(ConsoleOutputCache consoleOutputCache, 
         // Get all search results for the query
         WingetCommandMetadata<IEnumerable<WingetPackageEntry>> command = PackageCommands.SearchPackages(remainingQuery.Trim(), searchArguments)
             .ConfigureOutputListener(_consoleBuffer.IngestMessage);
-        IEnumerable<WingetPackageEntry> commandResult = await _commandExecutor.ExecuteCommandAsync(command);
+        IEnumerable<WingetPackageEntry>? commandResult = await _commandExecutor.ExecuteCommandAsync(command);
 
-        _searchResults = commandResult != default ? commandResult.ToList() : new List<WingetPackageEntry>();
+        _searchResults = commandResult?.ToList() ?? [];
         _lastSearchTime = DateTimeOffset.UtcNow;
         _lastSerarchQuery = searchQuery;
         _logger.LogInformation("Installed search result cache refreshed at: {Time} count {Count}",
@@ -148,7 +148,7 @@ public sealed partial class PackageCache(ConsoleOutputCache consoleOutputCache, 
 
     private bool IsPackageInstalled(WingetPackageEntry wingetPackageEntry)
     {
-        if (_installedPackages == default)
+        if (_installedPackages is null)
         {
             return false;
         }

@@ -49,7 +49,7 @@ public static class CollectionViewExtensions
         {
             try
             {
-                advancedCollectionView.Filter = p => filterExpression(p as TElement);
+                advancedCollectionView.Filter = p => p is TElement element && filterExpression(element);
             }
             catch
             {

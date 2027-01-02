@@ -79,7 +79,7 @@ public sealed class GithubUpdateService(ILogger<GithubUpdateService> logger = nu
         }
     }
 
-    public async Task InstallUpdateAsync(Uri updateUri)
+    public async Task InstallUpdateAsync(Uri? updateUri)
     {
         if (updateUri == null)
         {

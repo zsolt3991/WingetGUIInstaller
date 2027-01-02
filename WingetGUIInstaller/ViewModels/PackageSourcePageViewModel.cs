@@ -176,7 +176,7 @@ public sealed partial class PackageSourcePageViewModel : ObservableObject
         _dispatcherQueue.TryEnqueue(() => IsLoading = false);
     }
 
-    private void PackageSources_CollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
+    private void PackageSources_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
         if (e.Action == NotifyCollectionChangedAction.Add && e.NewItems != default)
         {
@@ -203,7 +203,7 @@ public sealed partial class PackageSourcePageViewModel : ObservableObject
         OnPropertyChanged(nameof(SelectedCount));
     }
 
-    private void OnPackagePropertyChanged(object sender, PropertyChangedEventArgs e)
+    private void OnPackagePropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         switch (e.PropertyName)
         {

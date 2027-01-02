@@ -12,7 +12,7 @@ internal sealed class NavigationService<TNavigationKey>(IPageLocatorService<TNav
 {
     private readonly IPageLocatorService<TNavigationKey> _pageLocator = pageLocator;
     private readonly ConcurrentStack<Frame> _frameStack = new ConcurrentStack<Frame>();
-    private Frame _currentFrame;
+    private Frame? _currentFrame;
     private readonly ILogger _logger = logger;
 
     public int NavigationDepth => _frameStack.Count;
@@ -26,7 +26,7 @@ internal sealed class NavigationService<TNavigationKey>(IPageLocatorService<TNav
         ArgumentNullException.ThrowIfNull(containerFrame);
         if (_currentFrame == default || _currentFrame.GetHashCode() != containerFrame.GetHashCode())
         {
-            if (_currentFrame != default && _frameStack.TryPeek(out Frame lastFrame) &&
+            if (_currentFrame is not null && _frameStack.TryPeek(out Frame? lastFrame) && lastFrame is not null &&
                 lastFrame.GetHashCode() != _currentFrame.GetHashCode())
             {
                 _currentFrame.Navigated -= ActiveFrameNavigated;
@@ -69,15 +69,26 @@ internal sealed class NavigationService<TNavigationKey>(IPageLocatorService<TNav
 
         if (NavigationDepth >= 1)
         {
+            if (_currentFrame is null)
+            {
+                _logger.LogWarning("Cannot remove a navigation level without an active frame");
+                return;
+            }
+
             if (_currentFrame.GetHashCode() == containerFrame.GetHashCode())
             {
                 _logger.LogDebug("Removing a level from navigation stack");
                 _currentFrame.Navigated -= ActiveFrameNavigated;
                 _currentFrame.Navigating -= ActiveFrameNavigating;
-                if (_frameStack.TryPop(out _currentFrame))
+                if (_frameStack.TryPop(out Frame? previousFrame) && previousFrame is not null)
                 {
+                    _currentFrame = previousFrame;
                     _currentFrame.Navigated += ActiveFrameNavigated;
                     _currentFrame.Navigating += ActiveFrameNavigating;
+                }
+                else
+                {
+                    _currentFrame = null;
                 }
             }
             else
@@ -94,27 +105,27 @@ internal sealed class NavigationService<TNavigationKey>(IPageLocatorService<TNav
 
     public void GoBack()
     {
-        if (_currentFrame == default)
+        if (_currentFrame is null)
         {
-            throw new ArgumentNullException(nameof(_currentFrame));
+            throw new InvalidOperationException("No active navigation frame is registered.");
         }
         _currentFrame.GoBack();
     }
 
     public void GoForward()
     {
-        if (_currentFrame == default)
+        if (_currentFrame is null)
         {
-            throw new ArgumentNullException(nameof(_currentFrame));
+            throw new InvalidOperationException("No active navigation frame is registered.");
         }
         _currentFrame.GoForward();
     }
 
-    public void Navigate(TNavigationKey key, NavigationTransitionInfo transitionInfo = default, object args = default, NavigationStackMode navigationStackMode = NavigationStackMode.Add)
+    public void Navigate(TNavigationKey key, NavigationTransitionInfo? transitionInfo = null, object? args = null, NavigationStackMode navigationStackMode = NavigationStackMode.Add)
     {
-        if (_currentFrame == default)
+        if (_currentFrame is null)
         {
-            throw new ArgumentException(nameof(_currentFrame));
+            throw new InvalidOperationException("No active navigation frame is registered.");
         }
 
         Type pageType = _pageLocator.GetPageTypeForKey(key);
@@ -150,7 +161,7 @@ internal sealed class NavigationService<TNavigationKey>(IPageLocatorService<TNav
         navigationAware.OnNavigatedFrom(navigationMode);
     }
 
-    private void DispatchNavigatedTo(Frame frame, object parameter)
+    private void DispatchNavigatedTo(Frame frame, object? parameter)
     {
         if (frame.Content is not Page targetPage)
         {

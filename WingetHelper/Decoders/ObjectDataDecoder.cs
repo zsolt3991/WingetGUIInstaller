@@ -13,12 +13,15 @@ internal static partial class ObjectDataDecoder
     private static partial Regex LineSplitRegex();
     internal static TObject DeserializeObject<TObject>(IEnumerable<string> dataLines) where TObject : class
     {
-        return DeserializeObject(typeof(TObject), dataLines, 0, out int _) as TObject;
+        object? deserializedObject = DeserializeObject(typeof(TObject), dataLines, 0, out int _);
+        return deserializedObject as TObject
+            ?? throw new InvalidOperationException($"Could not deserialize {typeof(TObject).Name}.");
     }
 
     private static object DeserializeObject(Type targetType, IEnumerable<string> dataLines, int nestingLevel, out int consumedLines)
     {
-        object retVal = Activator.CreateInstance(targetType);
+        object retVal = Activator.CreateInstance(targetType)
+            ?? throw new InvalidOperationException($"Could not create an instance of {targetType.Name}.");
         int expectedIndentation = IndentSize * nestingLevel;
         int i = 0;
 
@@ -40,8 +43,8 @@ internal static partial class ObjectDataDecoder
                     break;
                 }
 
-                PropertyInfo currentProperty = GetPropertyForName(targetType, currentKeyword);
-                if (currentProperty != default)
+                PropertyInfo? currentProperty = GetPropertyForName(targetType, currentKeyword);
+                if (currentProperty is not null)
                 {
                     if (currentProperty.PropertyType == typeof(string))
                     {
@@ -58,7 +61,7 @@ internal static partial class ObjectDataDecoder
                         bool isCollection = Array.Exists(propertyTypeInterfaces, x => x.IsGenericType && x.GetGenericTypeDefinition() == typeof(IList<>));
                         if (isCollection)
                         {
-                            Type collectionType = Array.Find(propertyTypeInterfaces, x => x.IsGenericType && x.GetGenericTypeDefinition() == typeof(IList<>))?
+                            Type? collectionType = Array.Find(propertyTypeInterfaces, x => x.IsGenericType && x.GetGenericTypeDefinition() == typeof(IList<>))?
                                 .GetGenericArguments()[0];
 
                             if (collectionType == typeof(string))
@@ -138,7 +141,7 @@ internal static partial class ObjectDataDecoder
         return string.Join(Environment.NewLine, accumulator);
     }
 
-    private static PropertyInfo GetPropertyForName(Type type, string name)
+    private static PropertyInfo? GetPropertyForName(Type type, string name)
     {
         foreach (PropertyInfo prop in type.GetProperties())
         {
@@ -147,12 +150,12 @@ internal static partial class ObjectDataDecoder
                 return prop;
             }
 
-            DataMemberAttribute dataMemberAttribute = prop.GetCustomAttribute<DataMemberAttribute>();
-            if (dataMemberAttribute != default && dataMemberAttribute.Name == name)
+            DataMemberAttribute? dataMemberAttribute = prop.GetCustomAttribute<DataMemberAttribute>();
+            if (dataMemberAttribute is not null && dataMemberAttribute.Name == name)
             {
                 return prop;
             }
         }
-        return default;
+        return null;
     }
 }

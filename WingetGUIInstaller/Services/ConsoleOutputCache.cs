@@ -19,7 +19,7 @@ public sealed class ConsoleOutputCache
         // Remove oldest entry from the buffer
         if (_buffer.Count == MaxCapacity)
         {
-            _ = _buffer.TryDequeue(out string _);
+            _ = _buffer.TryDequeue(out string? _);
         }
         _buffer.Enqueue(message);
         WeakReferenceMessenger.Default.Send(new CommandlineOutputMessage(message));

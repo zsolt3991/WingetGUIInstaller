@@ -15,7 +15,7 @@ internal sealed class ThemeListenerWithWindow : IDisposable
 
     public delegate void ThemeChangedEventWithWindow(ThemeListenerWithWindow sender);
 
-    public event ThemeChangedEventWithWindow ThemeChanged;
+    public event ThemeChangedEventWithWindow? ThemeChanged;
 
     public ApplicationTheme CurrentTheme => _currentTheme;
 
@@ -56,7 +56,7 @@ internal sealed class ThemeListenerWithWindow : IDisposable
             if (newTheme != _currentTheme)
             {
                 _currentTheme = newTheme;
-                _window.DispatcherQueue.TryEnqueue(() => ThemeChanged(this));
+                _window.DispatcherQueue.TryEnqueue(() => ThemeChanged?.Invoke(this));
             }
         }
     }

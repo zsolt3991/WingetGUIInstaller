@@ -7,8 +7,8 @@ namespace WingetHelper.Commands;
 
 public static class PackageCommands
 {
-    public static WingetCommandMetadata<IEnumerable<WingetPackageEntry>> GetInstalledPackages(string filterQuery = default,
-        IDictionary<PackageFilterCriteria, string> packageFilterCriteria = default, bool exactMatch = false)
+    public static WingetCommandMetadata<IEnumerable<WingetPackageEntry>> GetInstalledPackages(string? filterQuery = null,
+        IDictionary<PackageFilterCriteria, string>? packageFilterCriteria = null, bool exactMatch = false)
     {
         WingetCommandMetadata<IEnumerable<WingetPackageEntry>> listCommand = new WingetCommandMetadata<IEnumerable<WingetPackageEntry>>("list")
             .ConfigureResultDecoder(commandResult => TabularDataDecoder.ParseResultsTable<WingetPackageEntry>(commandResult));
@@ -28,8 +28,8 @@ public static class PackageCommands
         return listCommand;
     }
 
-    public static WingetCommandMetadata<IEnumerable<WingetPackageEntry>> GetUpgradablePackages(string filterQuery = default,
-        IDictionary<PackageFilterCriteria, string> packageFilterCriteria = default, bool exactMatch = false)
+    public static WingetCommandMetadata<IEnumerable<WingetPackageEntry>> GetUpgradablePackages(string? filterQuery = null,
+        IDictionary<PackageFilterCriteria, string>? packageFilterCriteria = null, bool exactMatch = false)
     {
         WingetCommandMetadata<IEnumerable<WingetPackageEntry>> upgradeCommand = new WingetCommandMetadata<IEnumerable<WingetPackageEntry>>("upgrade")
             .ConfigureResultDecoder(commandResult => TabularDataDecoder.ParseResultsTable<WingetPackageEntry>(commandResult));
@@ -50,7 +50,7 @@ public static class PackageCommands
     }
 
     public static WingetCommandMetadata<IEnumerable<WingetPackageEntry>> SearchPackages(string searchQuery,
-        IDictionary<PackageFilterCriteria, string> packageFilterCriteria = default, bool exactMatch = false)
+        IDictionary<PackageFilterCriteria, string>? packageFilterCriteria = null, bool exactMatch = false)
     {
         WingetCommandMetadata<IEnumerable<WingetPackageEntry>> searchCommand = new WingetCommandMetadata<IEnumerable<WingetPackageEntry>>("search", searchQuery)
             .ConfigureResultDecoder(commandResult => TabularDataDecoder.ParseResultsTable<WingetPackageEntry>(commandResult));
@@ -65,9 +65,9 @@ public static class PackageCommands
         return searchCommand;
     }
 
-    public static WingetCommandMetadata<WingetPackageDetails> GetPackageDetails(string packageId)
+    public static WingetCommandMetadata<WingetPackageDetails?> GetPackageDetails(string packageId)
     {
-        return new WingetCommandMetadata<WingetPackageDetails>("show", packageId)
+        return new WingetCommandMetadata<WingetPackageDetails?>("show", packageId)
             .ConfigureResultDecoder(commandResult => ExpressionDataDecoder.ParseDetailsResponse(commandResult));
     }
 
@@ -90,9 +90,9 @@ public static class PackageCommands
     }
 
     private static WingetCommandMetadata<TResult> AddFilteringArguments<TResult>(this WingetCommandMetadata<TResult> command,
-        IDictionary<PackageFilterCriteria, string> packageFilterCriteria)
+        IDictionary<PackageFilterCriteria, string>? packageFilterCriteria)
     {
-        if (packageFilterCriteria != default)
+        if (packageFilterCriteria is not null)
         {
             foreach (KeyValuePair<PackageFilterCriteria, string> filterItem in packageFilterCriteria)
             {

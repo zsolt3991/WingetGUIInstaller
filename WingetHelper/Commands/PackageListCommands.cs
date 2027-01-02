@@ -2,10 +2,10 @@ namespace WingetHelper.Commands;
 
 public static class PackageListCommands
 {
-    public static WingetCommandMetadata<object> ExportPackagesToFile(string filePath, bool includeVersions = false,
-        bool acceptSourceAgreements = false, string packageSourceFilter = default)
+    public static WingetCommandMetadata<object?> ExportPackagesToFile(string filePath, bool includeVersions = false,
+        bool acceptSourceAgreements = false, string? packageSourceFilter = null)
     {
-        WingetCommandMetadata<object> command = new WingetCommandMetadata<object>("export", "-o", filePath)
+        WingetCommandMetadata<object?> command = new WingetCommandMetadata<object?>("export", "-o", filePath)
             .ConfigureResultDecoder(commandResult => null);
 
         if (includeVersions)
@@ -26,10 +26,10 @@ public static class PackageListCommands
         return command;
     }
 
-    public static WingetCommandMetadata<object> ImportPackagesFromFile(string filePath, bool ignoreUnavailable = true,
+    public static WingetCommandMetadata<object?> ImportPackagesFromFile(string filePath, bool ignoreUnavailable = true,
         bool ignoreVersions = false, bool acceptPackageAgreements = false, bool acceptSourceAgreements = false)
     {
-        WingetCommandMetadata<object> command = new WingetCommandMetadata<object>("import", "-i", filePath)
+        WingetCommandMetadata<object?> command = new WingetCommandMetadata<object?>("import", "-i", filePath)
             .ConfigureResultDecoder(commandResult => null);
 
         if (ignoreUnavailable)

@@ -32,9 +32,10 @@ public partial class App : Application
     private readonly ISettingsStorageHelper<string> _settingsStorage;
     private readonly IFileStorageHelper _fileStorage;
     private readonly ILogger<App> _logger;
-    private static Window _window;
+    private static Window? _window;
 
-    public static Window Window => _window;
+    public static Window Window => _window
+        ?? throw new InvalidOperationException("The main window has not been initialized.");
 
     /// <summary>
     /// Initializes the singleton application object.  This is the first line of authored code
@@ -53,8 +54,8 @@ public partial class App : Application
         _logger = Ioc.Default.GetRequiredService<ILogger<App>>();
         _notificationManager = Ioc.Default.GetRequiredService<ToastNotificationManager>();
 
-        string languageCode = _settingsStorage.GetValueOrDefault(ConfigurationPropertyKeys.ApplicationLanguageOverride, ConfigurationPropertyKeys.ApplicationLanguageOverrideDefaultValue);
-        if (languageCode != ConfigurationPropertyKeys.ApplicationLanguageOverrideDefaultValue)
+        string? languageCode = _settingsStorage.GetValueOrDefault(ConfigurationPropertyKeys.ApplicationLanguageOverride, ConfigurationPropertyKeys.ApplicationLanguageOverrideDefaultValue);
+        if (!string.IsNullOrEmpty(languageCode) && languageCode != ConfigurationPropertyKeys.ApplicationLanguageOverrideDefaultValue)
         {
             ApplicationLanguages.PrimaryLanguageOverride = languageCode;
             _logger.LogInformation("Setting application language to: {LanguageCode}", languageCode);
@@ -174,11 +175,12 @@ public partial class App : Application
 
     private static void LaunchAndBringToForegroundIfNeeded()
     {
-        if (_window == null)
+        if (_window is null)
         {
-            _window = new MainWindow();
-            _window.Activate();
-            WindowInteropUtils.ShowWindow(_window);
+            Window window = new MainWindow();
+            _window = window;
+            window.Activate();
+            WindowInteropUtils.ShowWindow(window);
         }
         else
         {

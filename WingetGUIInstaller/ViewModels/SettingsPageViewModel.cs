@@ -33,7 +33,7 @@ public sealed partial class SettingsPageViewModel : ObservableObject
     private LogLevel? _selectedLogLevel;
     private NavigationItemKey? _selectedPage;
     private DisplayTheme? _selectedTheme;
-    private ApplicationDisplayLanguage _selectedDisplayLanguage;
+    private ApplicationDisplayLanguage? _selectedDisplayLanguage;
     private PackageSortColumn? _defaultPackageSortColumn;
 
     /// <summary>
@@ -147,7 +147,7 @@ public sealed partial class SettingsPageViewModel : ObservableObject
         {
             if (_selectedDisplayLanguage == null)
             {
-                string selectedDisplayLanguage = _configurationStore
+                string? selectedDisplayLanguage = _configurationStore
                     .GetValueOrDefault(ConfigurationPropertyKeys.ApplicationLanguageOverride, ConfigurationPropertyKeys.ApplicationLanguageOverrideDefaultValue);
                 _selectedDisplayLanguage = _applicationLanguages.FirstOrDefault(lang => lang.CultureCode == selectedDisplayLanguage) ?? _applicationLanguages[0];
             }
@@ -157,7 +157,7 @@ public sealed partial class SettingsPageViewModel : ObservableObject
         {
             if (SetProperty(ref _selectedDisplayLanguage, value))
             {
-                _configurationStore.Save(ConfigurationPropertyKeys.ApplicationLanguageOverride, _selectedDisplayLanguage.CultureCode);
+                _configurationStore.Save(ConfigurationPropertyKeys.ApplicationLanguageOverride, value.CultureCode);
             }
         }
     }

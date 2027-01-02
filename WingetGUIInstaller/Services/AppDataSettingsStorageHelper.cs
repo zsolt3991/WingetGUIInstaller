@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using CommunityToolkit.Helpers;
 using Microsoft.Windows.Storage;
@@ -30,28 +31,23 @@ internal sealed class AppDataSettingsStorageHelper(IApplicationDataProvider appl
         return true;
     }
 
-    public bool TryRead<TValue>(string key, out TValue value)
+    public bool TryRead<TValue>(string key, [MaybeNullWhen(false)] out TValue value)
     {
-        if (!_container.Values.TryGetValue(key, out object serializedValue))
+        if (!_container.Values.TryGetValue(key, out object? serializedValue)
+            || serializedValue is not string serializedText)
         {
             value = default;
             return false;
         }
 
-        if (serializedValue == default)
+        TValue? deserializedValue = JsonSerializer.Deserialize<TValue>(serializedText);
+        if (deserializedValue is null)
         {
             value = default;
             return false;
         }
 
-        string serializedText = serializedValue.ToString();
-        if (serializedText == default)
-        {
-            value = default;
-            return false;
-        }
-
-        value = JsonSerializer.Deserialize<TValue>(serializedText);
+        value = deserializedValue;
         return true;
     }
 }

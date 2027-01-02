@@ -43,7 +43,7 @@ public sealed partial class RecommendedItemsGroup : ObservableObject, IGrouping<
         }
     }
 
-    private void Item_PropertyChanged(object sender, PropertyChangedEventArgs e)
+    private void Item_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(RecommendedItemViewModel.IsInstalled))
         {

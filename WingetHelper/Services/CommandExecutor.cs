@@ -7,11 +7,11 @@ using WingetHelper.Constants;
 
 namespace WingetHelper.Services;
 
-internal sealed class CommandExecutor(ILogger<CommandExecutor> logger = default) : ICommandExecutor
+internal sealed class CommandExecutor(ILogger<CommandExecutor>? logger = null) : ICommandExecutor
 {
     private readonly ILogger _logger = logger ?? NullLogger<CommandExecutor>.Instance;
 
-    public async Task<TResult> ExecuteCommandAsync<TResult>(WingetCommandMetadata<TResult> commandMetadata)
+    public async Task<TResult?> ExecuteCommandAsync<TResult>(WingetCommandMetadata<TResult> commandMetadata)
     {
         var commandId = Guid.NewGuid();
 
@@ -23,7 +23,7 @@ internal sealed class CommandExecutor(ILogger<CommandExecutor> logger = default)
             redirectArgs.ForEach(arg => processStartInfo.ArgumentList.Add(arg));
         }
 
-        if (commandMetadata.OutputListener != default)
+        if (commandMetadata.OutputListener is not null)
         {
             string argumentsString = string.Join(" ", processStartInfo.ArgumentList.Skip(1));
             commandMetadata.OutputListener.Invoke(">>" + argumentsString);
@@ -34,18 +34,20 @@ internal sealed class CommandExecutor(ILogger<CommandExecutor> logger = default)
         {
             using (var p = Process.Start(processStartInfo))
             {
+                if (p is null)
+                {
+                    _logger.LogError("[{CommandId}] Failed to start command process", commandId);
+                    return default;
+                }
                 if (processStartInfo.RedirectStandardOutput)
                 {
                     _logger.LogDebug("[{CommandId}] Decoding command output from stdout", commandId);
                     return await HandleOutputAsync(p.StandardOutput, commandMetadata).ConfigureAwait(false);
                 }
-                else
+                if (!p.HasExited)
                 {
-                    if (!p.HasExited)
-                    {
-                        _logger.LogDebug("[{CommandId}] Waiting for command execution to complete", commandId);
-                        p.WaitForExit(5_000);
-                    }
+                    _logger.LogDebug("[{CommandId}] Waiting for command execution to complete", commandId);
+                    p.WaitForExit(5_000);
                 }
             }
 
@@ -76,16 +78,16 @@ internal sealed class CommandExecutor(ILogger<CommandExecutor> logger = default)
         }
     }
 
-    private static async Task<TResult> HandleOutputAsync<TResult>(StreamReader streamReader, WingetCommandMetadata<TResult> commandMetadata)
+    private static async Task<TResult?> HandleOutputAsync<TResult>(StreamReader streamReader, WingetCommandMetadata<TResult> commandMetadata)
     {
         var response = new List<string>();
-        while (!streamReader.EndOfStream)
+        string? line;
+        while ((line = await streamReader.ReadLineAsync().ConfigureAwait(false)) is not null)
         {
-            string line = await streamReader.ReadLineAsync().ConfigureAwait(false);
             HandleReceivedLine(line, commandMetadata);
             response.Add(line);
         }
-        if (commandMetadata.ResultDecoder != default)
+        if (commandMetadata.ResultDecoder is not null)
         {
             return commandMetadata.ResultDecoder.Invoke(response);
         }
@@ -97,19 +99,16 @@ internal sealed class CommandExecutor(ILogger<CommandExecutor> logger = default)
 
     private static void HandleReceivedLine<TResult>(string line, WingetCommandMetadata<TResult> commandMetadata)
     {
-        if (commandMetadata.ProgressMonitor != default)
+        if (commandMetadata.ProgressMonitor is not null)
         {
-            string existingKey = DecodingConstants.ProcessStatesMap.Keys
+            string? existingKey = DecodingConstants.ProcessStatesMap.Keys
                 .FirstOrDefault(key => line.Contains(key, StringComparison.InvariantCultureIgnoreCase));
-            if (existingKey != default)
+            if (existingKey is not null)
             {
                 commandMetadata.ProgressMonitor.Invoke(DecodingConstants.ProcessStatesMap[existingKey]);
             }
         }
-        if (commandMetadata.OutputListener != default)
-        {
-            commandMetadata.OutputListener.Invoke(line);
-        }
+        commandMetadata.OutputListener?.Invoke(line);
     }
 
     private static ProcessStartInfo BuildStartInfoFromMetadata<TResult>(WingetCommandMetadata<TResult> commandMetadata)

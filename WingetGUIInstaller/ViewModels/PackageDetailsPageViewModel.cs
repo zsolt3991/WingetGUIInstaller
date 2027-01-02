@@ -38,7 +38,7 @@ internal sealed partial class PackageDetailsPageViewModel(PackageManager package
     public partial bool IsLoading { get; set; }
 
     [ObservableProperty]
-    public partial PackageDetailsViewModel PackageDetails { get; set; }
+    public partial PackageDetailsViewModel? PackageDetails { get; set; }
 
     public bool IsInstallSupported => AvailableOperation.HasFlag(AvailableOperation.Install);
 
@@ -60,6 +60,11 @@ internal sealed partial class PackageDetailsPageViewModel(PackageManager package
     [RelayCommand]
     private async Task InstallPackageAsync(string packageId)
     {
+        if (PackageDetails is not { } packageDetails)
+        {
+            return;
+        }
+
         BackroundTaskUtils.RunInBackground(async () =>
         {
             _dispatcherQueue.TryEnqueue(() => IsLoading = true);
@@ -71,7 +76,7 @@ internal sealed partial class PackageDetailsPageViewModel(PackageManager package
                 AvailableOperation = AvailableOperation &= ~AvailableOperation.Install;
             }
 
-            _toastNotificationManager.ShowPackageOperationStatus(PackageDetails.PackageName, InstallOperation.Install, installresult);
+            _toastNotificationManager.ShowPackageOperationStatus(packageDetails.PackageName, InstallOperation.Install, installresult);
             _dispatcherQueue.TryEnqueue(() =>
             {
                 IsLoading = false;
@@ -84,6 +89,11 @@ internal sealed partial class PackageDetailsPageViewModel(PackageManager package
     [RelayCommand]
     private async Task UpgradePackageAsync(string packageId)
     {
+        if (PackageDetails is not { } packageDetails)
+        {
+            return;
+        }
+
         BackroundTaskUtils.RunInBackground(async () =>
         {
             _dispatcherQueue.TryEnqueue(() => IsLoading = true);
@@ -95,7 +105,7 @@ internal sealed partial class PackageDetailsPageViewModel(PackageManager package
                 AvailableOperation = AvailableOperation &= ~AvailableOperation.Update;
             }
 
-            _toastNotificationManager.ShowPackageOperationStatus(PackageDetails.PackageName, InstallOperation.Upgrade, upgradeResult);
+            _toastNotificationManager.ShowPackageOperationStatus(packageDetails.PackageName, InstallOperation.Upgrade, upgradeResult);
             _dispatcherQueue.TryEnqueue(() =>
             {
                 IsLoading = false;
@@ -108,6 +118,11 @@ internal sealed partial class PackageDetailsPageViewModel(PackageManager package
     [RelayCommand]
     private async Task UninstallPackageAsync(string packageId)
     {
+        if (PackageDetails is not { } packageDetails)
+        {
+            return;
+        }
+
         BackroundTaskUtils.RunInBackground(async () =>
         {
             _dispatcherQueue.TryEnqueue(() => IsLoading = true);
@@ -119,7 +134,7 @@ internal sealed partial class PackageDetailsPageViewModel(PackageManager package
                 AvailableOperation = AvailableOperation &= ~AvailableOperation.Uninstall;
             }
 
-            _toastNotificationManager.ShowPackageOperationStatus(PackageDetails.PackageName, InstallOperation.Uninstall, uninstallResult);
+            _toastNotificationManager.ShowPackageOperationStatus(packageDetails.PackageName, InstallOperation.Uninstall, uninstallResult);
             _dispatcherQueue.TryEnqueue(() =>
             {
                 IsLoading = false;
@@ -138,7 +153,13 @@ internal sealed partial class PackageDetailsPageViewModel(PackageManager package
             IsLoading = true;
         });
 
-        WingetPackageDetails details = await _packageDetailsCache.GetPackageDetails(packageId);
+        WingetPackageDetails? details = await _packageDetailsCache.GetPackageDetails(packageId);
+
+        if (details is null)
+        {
+            _dispatcherQueue.TryEnqueue(() => IsLoading = false);
+            return;
+        }
 
         _dispatcherQueue.TryEnqueue(() =>
         {

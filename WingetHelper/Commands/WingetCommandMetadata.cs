@@ -4,9 +4,9 @@ namespace WingetHelper.Commands;
 
 public class WingetCommandMetadata<TResult>(params string[] arguments)
 {
-    internal Action<WingetProcessState> ProgressMonitor { get; private set; }
-    internal Action<string> OutputListener { get; private set; }
-    internal Func<IEnumerable<string>, TResult> ResultDecoder { get; private set; }
+    internal Action<WingetProcessState>? ProgressMonitor { get; private set; }
+    internal Action<string>? OutputListener { get; private set; }
+    internal Func<IEnumerable<string>, TResult?>? ResultDecoder { get; private set; }
     internal List<string> Arguments { get; private set; } = arguments.ToList();
     internal bool AsAdministrator { get; private set; } = false;
 
@@ -22,7 +22,7 @@ public class WingetCommandMetadata<TResult>(params string[] arguments)
         return this;
     }
 
-    public WingetCommandMetadata<TResult> ConfigureResultDecoder(Func<IEnumerable<string>, TResult> resultDecoder)
+    public WingetCommandMetadata<TResult> ConfigureResultDecoder(Func<IEnumerable<string>, TResult?> resultDecoder)
     {
         ResultDecoder = resultDecoder ?? throw new ArgumentNullException(nameof(resultDecoder));
         return this;

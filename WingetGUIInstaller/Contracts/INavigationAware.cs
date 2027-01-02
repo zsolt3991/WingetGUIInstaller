@@ -4,7 +4,7 @@ namespace WingetGUIInstaller.Contracts;
 
 public interface INavigationAware
 {
-    void OnNavigatedTo(object parameter);
+    void OnNavigatedTo(object? parameter);
 
     void OnNavigatedFrom(NavigationMode navigationMode);
 }

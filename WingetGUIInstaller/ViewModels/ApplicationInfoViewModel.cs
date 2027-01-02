@@ -21,16 +21,18 @@ public sealed partial class ApplicationInfoViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(WingetInstalled))]
-    public partial Version InstalledWingetVersion { get; set; }
+    public partial Version? InstalledWingetVersion { get; set; }
 
     public ApplicationInfoViewModel(DispatcherQueue dispatcherQueue, ICommandExecutor commandExecutor)
     {
 #if UNPACKAGED
-        AssemblyName executingAssembly = System.Reflection.Assembly.GetExecutingAssembly().GetName();
+        AssemblyName executingAssembly = Assembly.GetExecutingAssembly().GetName();
         ResourceMap resourceMap = new ResourceManager(ResourceLoader.GetDefaultResourceFilePath()).MainResourceMap;
 
-        ApplicationName = executingAssembly.Name;
-        ApplicationVersion = executingAssembly.Version;
+        ApplicationName = executingAssembly.Name
+            ?? throw new InvalidOperationException("The application assembly has no name.");
+        ApplicationVersion = executingAssembly.Version
+            ?? throw new InvalidOperationException("The application assembly has no version.");
         ApplicationPlatform = executingAssembly.ProcessorArchitecture.ToString();
         ApplicationIcon = new BitmapImage(new Uri(resourceMap.GetValue("Files/Assets/Square150x150Logo.png").ValueAsString));
 #else
@@ -59,11 +61,11 @@ public sealed partial class ApplicationInfoViewModel : ObservableObject
 
     public Uri ApplicationReportUrl { get; }
 
-    public bool WingetInstalled => InstalledWingetVersion != default;
+    public bool WingetInstalled => InstalledWingetVersion is not null;
 
     private async Task CheckWingetVersion()
     {
-        Version installedVersion = await _commandExecutor.ExecuteCommandAsync(GeneralCommands.GetWingetVersion());
+        Version? installedVersion = await _commandExecutor.ExecuteCommandAsync(GeneralCommands.GetWingetVersion());
         _dispatcherQueue.TryEnqueue(() => InstalledWingetVersion = installedVersion);
     }
 }

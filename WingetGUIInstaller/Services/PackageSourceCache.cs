@@ -12,19 +12,19 @@ public sealed class PackageSourceCache(ConsoleOutputCache consoleOutputCache, IC
     private readonly ConsoleOutputCache _consoleBuffer = consoleOutputCache;
     private readonly ICommandExecutor _commandExecutor = commandExecutor;
     private readonly ILogger<PackageSourceCache> _logger = logger;
-    private List<WingetPackageSource> _availablePackageSources;
+    private List<WingetPackageSource>? _availablePackageSources;
     private DateTimeOffset _lastAvailablePackageSourcesRefresh;
 
     public async Task<List<WingetPackageSource>> GetAvailablePackageSources(bool forceReload = false)
     {
-        if (_availablePackageSources == default || forceReload ||
+        if (_availablePackageSources is null || forceReload ||
             DateTimeOffset.UtcNow.Subtract(CacheValidityTreshold) >= _lastAvailablePackageSourcesRefresh)
         {
             _logger.LogInformation("Package source cache refresh required. Force: {Force}", forceReload);
             await LoadPackageSourceListAsync();
         }
 
-        if (_availablePackageSources == default)
+        if (_availablePackageSources is null)
         {
             _logger.LogWarning("No package sources available");
             return new List<WingetPackageSource>();
@@ -37,9 +37,9 @@ public sealed class PackageSourceCache(ConsoleOutputCache consoleOutputCache, IC
     {
         WingetCommandMetadata<IEnumerable<WingetPackageSource>> command = PackageSourceCommands.GetPackageSources()
             .ConfigureOutputListener(_consoleBuffer.IngestMessage);
-        IEnumerable<WingetPackageSource> commandResult = await _commandExecutor.ExecuteCommandAsync(command);
+        IEnumerable<WingetPackageSource>? commandResult = await _commandExecutor.ExecuteCommandAsync(command);
 
-        _availablePackageSources = commandResult != default ? commandResult.ToList() : new List<WingetPackageSource>();
+        _availablePackageSources = commandResult?.ToList() ?? [];
         _lastAvailablePackageSourcesRefresh = DateTimeOffset.UtcNow;
         _logger.LogInformation("Package source cache refreshed at: {RefreshedTime} count: {PackageSoruceCount}",
             _lastAvailablePackageSourcesRefresh, _availablePackageSources.Count);

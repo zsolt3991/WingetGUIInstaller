@@ -17,7 +17,7 @@ internal sealed class AppDataFileStorageHelper : IFileStorageHelper
     {
         string completePath = Path.Combine(_basePath, filePath);
         ValidatePath(completePath);
-        string parentDirectory = Path.GetDirectoryName(completePath);
+        string? parentDirectory = Path.GetDirectoryName(completePath);
         if (!string.IsNullOrWhiteSpace(parentDirectory))
         {
             Directory.CreateDirectory(parentDirectory);
@@ -36,7 +36,7 @@ internal sealed class AppDataFileStorageHelper : IFileStorageHelper
         return Task.CompletedTask;
     }
 
-    public async Task<T> ReadFileAsync<T>(string filePath, T @default = default)
+    public async Task<T?> ReadFileAsync<T>(string filePath, T? @default = default)
     {
         string completePath = Path.Combine(_basePath, filePath);
         ValidatePath(completePath);

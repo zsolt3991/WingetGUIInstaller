@@ -4,5 +4,5 @@ namespace WingetHelper.Services;
 
 public interface ICommandExecutor
 {
-    Task<TResult> ExecuteCommandAsync<TResult>(WingetCommandMetadata<TResult> commandMetadata);
+    Task<TResult?> ExecuteCommandAsync<TResult>(WingetCommandMetadata<TResult> commandMetadata);
 }

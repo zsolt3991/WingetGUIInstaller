@@ -39,7 +39,7 @@ public sealed partial class ConsolePageViewModel : ObservableObject
         }
 
         string[] arguments = ArgumentsSplitRegex().Split(CommandLine);
-        WingetCommandMetadata<object> command = GeneralCommands.CustomWingetCommand(arguments)
+        WingetCommandMetadata<object?> command = GeneralCommands.CustomWingetCommand(arguments)
             .ConfigureOutputListener(_cache.IngestMessage);
         BackroundTaskUtils.RunInBackground(() => _commandExecutor.ExecuteCommandAsync(command));
     }

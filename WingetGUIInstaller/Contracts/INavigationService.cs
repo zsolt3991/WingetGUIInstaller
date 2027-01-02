@@ -7,6 +7,6 @@ public interface INavigationService<in TNavigationKey> where TNavigationKey : En
 {
     void GoBack();
     void GoForward();
-    void Navigate(TNavigationKey key, NavigationTransitionInfo transitionInfo = default,
-        object args = default, NavigationStackMode navigationStackMode = NavigationStackMode.Add);
+    void Navigate(TNavigationKey key, NavigationTransitionInfo? transitionInfo = null,
+        object? args = null, NavigationStackMode navigationStackMode = NavigationStackMode.Add);
 }

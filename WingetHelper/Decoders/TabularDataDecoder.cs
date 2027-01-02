@@ -72,9 +72,9 @@ internal static class TabularDataDecoder
 
         for (int index = 0; index < columns.Count; index++)
         {
-            if (properties.TryGetValue(columns[index].Name, out PropertyInfo property))
+            if (properties.TryGetValue(columns[index].Name, out PropertyInfo? property))
             {
-                property.SetValue(result, values[index]);
+                property?.SetValue(result, values[index]);
             }
         }
 
