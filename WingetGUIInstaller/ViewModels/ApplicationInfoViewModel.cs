@@ -1,9 +1,9 @@
-using System.Reflection;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 #if UNPACKAGED
+using System.Reflection;
 using Microsoft.Windows.ApplicationModel.Resources;
 #endif
 #if !UNPACKAGED

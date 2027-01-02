@@ -9,7 +9,7 @@ using MsixPackage = Windows.ApplicationModel.Package;
 
 namespace WingetGUIInstaller.Services;
 
-public sealed class GithubUpdateService(ILogger<GithubUpdateService> logger = null) : IUpdateService
+public sealed class GithubUpdateService(ILogger<GithubUpdateService>? logger = null) : IUpdateService
 {
     private const string AccountName = "zsolt3991";
     private const string RepositoryName = "WingetGUIInstaller";
@@ -40,7 +40,7 @@ public sealed class GithubUpdateService(ILogger<GithubUpdateService> logger = nu
             Repository repository = await _client.Repository.Get(AccountName, RepositoryName);
             Release release = await _client.Repository.Release.GetLatest(repository.Id);
 
-            if (!Version.TryParse(release.Name, out Version releaseVersion) &&
+            if (!Version.TryParse(release.Name, out Version? releaseVersion) &&
                 !Version.TryParse(release.TagName, out releaseVersion))
             {
                 _logger.LogWarning("Could not parse version from release {ReleaseName} or tag {TagName}", release.Name, release.TagName);
@@ -53,7 +53,7 @@ public sealed class GithubUpdateService(ILogger<GithubUpdateService> logger = nu
                 return new GithubUpdateResponse();
             }
 
-            ReleaseAsset packageAsset = release.Assets.FirstOrDefault(asset =>
+            ReleaseAsset? packageAsset = release.Assets.FirstOrDefault(asset =>
                 asset.Name.Contains(packageName, StringComparison.InvariantCulture) &&
                 asset.Name.Contains(packagePlatform, StringComparison.InvariantCultureIgnoreCase));
 
