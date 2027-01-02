@@ -50,7 +50,7 @@ internal sealed partial class PackageDetailsPageViewModel(PackageManager package
     {
         if (string.IsNullOrEmpty(packageDetails.PackageId))
         {
-            throw new Exception("Unexpected input");
+            throw new ArgumentException("Package ID must be provided.", nameof(packageDetails));
         }
 
         BackroundTaskUtils.RunInBackground(() => FetchPackageDetailsAsync(packageDetails.PackageId));

@@ -41,7 +41,7 @@ internal sealed class NavigationService<TNavigationKey>(IPageLocatorService<TNav
         else
         {
             _logger.LogError("Frame is already in the navigation stack");
-            throw new Exception("Frame is already in the navigation stack");
+            throw new InvalidOperationException("Frame is already in the navigation stack.");
         }
     }
 
@@ -94,7 +94,7 @@ internal sealed class NavigationService<TNavigationKey>(IPageLocatorService<TNav
             else
             {
                 _logger.LogError("Trying to remove a different frame from navigation stack");
-                throw new Exception("Trying to remove a different frame from navigation stack");
+                throw new InvalidOperationException("Trying to remove a different frame from navigation stack.");
             }
         }
         else

@@ -39,12 +39,12 @@ public sealed class PageLocatorService<TNavigationKey> : IPageLocatorService<TNa
 
     public Type GetPageTypeForKey(TNavigationKey key)
     {
-        if (!_pageMap.ContainsKey(key))
+        if (!_pageMap.TryGetValue(key, out Type? pageType))
         {
             _logger.LogError("Unknown Key: {Key}", key.ToString());
-            throw new Exception("No Page registered for the given key");
+            throw new KeyNotFoundException("No page is registered for the given key.");
         }
 
-        return _pageMap[key];
+        return pageType;
     }
 }
