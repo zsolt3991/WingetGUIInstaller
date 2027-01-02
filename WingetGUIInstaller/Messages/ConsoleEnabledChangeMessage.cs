@@ -2,9 +2,6 @@ using CommunityToolkit.Mvvm.Messaging.Messages;
 
 namespace WingetGUIInstaller.Messages;
 
-internal sealed class ConsoleEnabledChangeMessage : ValueChangedMessage<bool>
+internal sealed class ConsoleEnabledChangeMessage(bool value) : ValueChangedMessage<bool>(value)
 {
-    public ConsoleEnabledChangeMessage(bool value) : base(value)
-    {
-    }
 }

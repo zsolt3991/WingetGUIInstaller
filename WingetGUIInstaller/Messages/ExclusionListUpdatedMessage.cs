@@ -2,9 +2,6 @@ using CommunityToolkit.Mvvm.Messaging.Messages;
 
 namespace WingetGUIInstaller.Messages;
 
-internal sealed class ExclusionListUpdatedMessage : ValueChangedMessage<bool>
+internal sealed class ExclusionListUpdatedMessage(bool exclusionAdded) : ValueChangedMessage<bool>(exclusionAdded)
 {
-    public ExclusionListUpdatedMessage(bool exclusionAdded) : base(exclusionAdded)
-    {
-    }
 }

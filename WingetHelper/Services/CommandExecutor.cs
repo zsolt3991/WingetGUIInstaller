@@ -7,14 +7,9 @@ using WingetHelper.Constants;
 
 namespace WingetHelper.Services;
 
-internal sealed class CommandExecutor : ICommandExecutor
+internal sealed class CommandExecutor(ILogger<CommandExecutor> logger = default) : ICommandExecutor
 {
-    private readonly ILogger _logger;
-
-    public CommandExecutor(ILogger<CommandExecutor> logger = default)
-    {
-        _logger = logger ?? NullLogger<CommandExecutor>.Instance;
-    }
+    private readonly ILogger _logger = logger ?? NullLogger<CommandExecutor>.Instance;
 
     public async Task<TResult> ExecuteCommandAsync<TResult>(WingetCommandMetadata<TResult> commandMetadata)
     {

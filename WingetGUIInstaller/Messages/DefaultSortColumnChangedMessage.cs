@@ -3,9 +3,6 @@ using WingetGUIInstaller.Enums;
 
 namespace WingetGUIInstaller.Messages;
 
-internal sealed class DefaultSortColumnChangedMessage : ValueChangedMessage<PackageSortColumn>
+internal sealed class DefaultSortColumnChangedMessage(PackageSortColumn value) : ValueChangedMessage<PackageSortColumn>(value)
 {
-    public DefaultSortColumnChangedMessage(PackageSortColumn value) : base(value)
-    {
-    }
 }

@@ -5,14 +5,9 @@ using WingetHelper.Models;
 
 namespace WingetGUIInstaller.Services;
 
-internal sealed class PackageDetailsViewModelFactory : IPackageDetailsViewModelFactory
+internal sealed class PackageDetailsViewModelFactory(IServiceProvider serviceProvider) : IPackageDetailsViewModelFactory
 {
-    private readonly IServiceProvider _serviceProvider;
-
-    public PackageDetailsViewModelFactory(IServiceProvider serviceProvider)
-    {
-        _serviceProvider = serviceProvider;
-    }
+    private readonly IServiceProvider _serviceProvider = serviceProvider;
 
     public PackageDetailsViewModel GetPackageDetailsViewModel(WingetPackageDetails packageDetails)
     {

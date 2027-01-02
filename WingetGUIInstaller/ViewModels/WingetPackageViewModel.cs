@@ -3,33 +3,23 @@ using WingetHelper.Models;
 
 namespace WingetGUIInstaller.ViewModels;
 
-public sealed partial class WingetPackageViewModel : ObservableObject
+public sealed partial class WingetPackageViewModel(WingetPackageEntry packageEntry) : ObservableObject
 {
     [ObservableProperty]
-    public partial bool IsSelected { get; set; }
+    public partial bool IsSelected { get; set; } = false;
 
     [ObservableProperty]
-    public partial string Name { get; set; }
+    public partial string Name { get; set; } = packageEntry.Name;
 
     [ObservableProperty]
-    public partial string Id { get; set; }
+    public partial string Id { get; set; } = packageEntry.Id;
 
     [ObservableProperty]
-    public partial string Version { get; set; }
+    public partial string Version { get; set; } = packageEntry.Version;
 
     [ObservableProperty]
-    public partial string Available { get; set; }
+    public partial string Available { get; set; } = packageEntry.Available;
 
     [ObservableProperty]
-    public partial string Source { get; set; }
-
-    public WingetPackageViewModel(WingetPackageEntry packageEntry)
-    {
-        Available = packageEntry.Available;
-        Id = packageEntry.Id;
-        Name = packageEntry.Name;
-        Source = packageEntry.Source;
-        Version = packageEntry.Version;
-        IsSelected = false;
-    }
+    public partial string Source { get; set; } = packageEntry.Source;
 }

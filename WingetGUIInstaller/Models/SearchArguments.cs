@@ -1,11 +1,6 @@
 namespace WingetGUIInstaller.Models;
 
-internal sealed class SearchArguments
+internal sealed class SearchArguments(string tagName)
 {
-    public string TagName { get; private set; }
-
-    public SearchArguments(string tagName)
-    {
-        TagName = tagName;
-    }
+    public string TagName { get; private set; } = tagName;
 }

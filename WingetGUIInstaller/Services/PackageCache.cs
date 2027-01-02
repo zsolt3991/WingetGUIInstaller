@@ -7,16 +7,17 @@ using WingetHelper.Services;
 
 namespace WingetGUIInstaller.Services;
 
-public sealed partial class PackageCache
+public sealed partial class PackageCache(ConsoleOutputCache consoleOutputCache, ExclusionsManager exclusionsManager, ICommandExecutor commandExecutor,
+    ILogger<PackageCache> logger)
 {
     // Define a Treshold after which data is automatically fetched again
     private static readonly TimeSpan CacheValidityTreshold = TimeSpan.FromMinutes(5);
     private const string FilterRegex = @"\[(?<tag>\S+)]\s*(?<value>\S+)\s*";
 
-    private readonly ConsoleOutputCache _consoleBuffer;
-    private readonly ExclusionsManager _exclusionsManager;
-    private readonly ILogger<PackageCache> _logger;
-    private readonly ICommandExecutor _commandExecutor;
+    private readonly ConsoleOutputCache _consoleBuffer = consoleOutputCache;
+    private readonly ExclusionsManager _exclusionsManager = exclusionsManager;
+    private readonly ILogger<PackageCache> _logger = logger;
+    private readonly ICommandExecutor _commandExecutor = commandExecutor;
     private List<WingetPackageEntry> _installedPackages;
     private List<WingetPackageEntry> _upgradablePackages;
     private List<WingetPackageEntry> _searchResults;
@@ -26,17 +27,6 @@ public sealed partial class PackageCache
     private string _lastSerarchQuery;
     private bool _installedCacheValidity;
     private bool _updateCacheValidity;
-
-    public PackageCache(ConsoleOutputCache consoleOutputCache, ExclusionsManager exclusionsManager, ICommandExecutor commandExecutor,
-        ILogger<PackageCache> logger)
-    {
-        _consoleBuffer = consoleOutputCache;
-        _exclusionsManager = exclusionsManager;
-        _logger = logger;
-        _commandExecutor = commandExecutor;
-        _installedCacheValidity = false;
-        _updateCacheValidity = false;
-    }
 
     public void InvalidateCache()
     {

@@ -6,18 +6,12 @@ using WingetGUIInstaller.Models;
 
 namespace WingetGUIInstaller.ViewModels;
 
-public partial class PackageTagViewModel : ObservableObject
+public partial class PackageTagViewModel(string tag, INavigationService<NavigationItemKey> navigationService) : ObservableObject
 {
-    private readonly INavigationService<NavigationItemKey> _navigationService;
+    private readonly INavigationService<NavigationItemKey> _navigationService = navigationService;
 
     [ObservableProperty]
-    public partial string TagName { get; set; }
-
-    public PackageTagViewModel(string tag, INavigationService<NavigationItemKey> navigationService)
-    {
-        TagName = tag;
-        _navigationService = navigationService;
-    }
+    public partial string TagName { get; set; } = tag;
 
     [RelayCommand]
     private void GoToTagSearch()

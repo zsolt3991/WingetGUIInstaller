@@ -6,23 +6,15 @@ using WingetHelper.Services;
 
 namespace WingetGUIInstaller.Services;
 
-public sealed class PackageDetailsCache
+public sealed class PackageDetailsCache(ILogger<PackageDetailsCache> logger, ICommandExecutor commandExecutor,
+    ConsoleOutputCache consoleBuffer)
 {
     private const int DetailsCacheSize = 5;
     private static readonly TimeSpan CacheValidityTreshold = TimeSpan.FromMinutes(5);
-    private readonly ConcurrentQueue<QueueElement> _packageDetailsCache;
-    private readonly ILogger<PackageDetailsCache> _logger;
-    private readonly ICommandExecutor _commandExecutor;
-    private readonly ConsoleOutputCache _consoleBuffer;
-
-    public PackageDetailsCache(ILogger<PackageDetailsCache> logger, ICommandExecutor commandExecutor,
-        ConsoleOutputCache consoleBuffer)
-    {
-        _packageDetailsCache = new ConcurrentQueue<QueueElement>();
-        _logger = logger;
-        _commandExecutor = commandExecutor;
-        _consoleBuffer = consoleBuffer;
-    }
+    private readonly ConcurrentQueue<QueueElement> _packageDetailsCache = new ConcurrentQueue<QueueElement>();
+    private readonly ILogger<PackageDetailsCache> _logger = logger;
+    private readonly ICommandExecutor _commandExecutor = commandExecutor;
+    private readonly ConsoleOutputCache _consoleBuffer = consoleBuffer;
 
     public async Task<WingetPackageDetails> GetPackageDetails(string packageId, bool forceReload = false)
     {

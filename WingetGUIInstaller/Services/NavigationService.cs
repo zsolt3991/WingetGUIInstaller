@@ -8,19 +8,12 @@ using WingetGUIInstaller.Enums;
 
 namespace WingetGUIInstaller.Services;
 
-internal sealed class NavigationService<TNavigationKey> : IMultiLevelNavigationService<TNavigationKey> where TNavigationKey : Enum
+internal sealed class NavigationService<TNavigationKey>(IPageLocatorService<TNavigationKey> pageLocator, ILogger<NavigationService<TNavigationKey>> logger) : IMultiLevelNavigationService<TNavigationKey> where TNavigationKey : Enum
 {
-    private readonly IPageLocatorService<TNavigationKey> _pageLocator;
-    private readonly ConcurrentStack<Frame> _frameStack;
+    private readonly IPageLocatorService<TNavigationKey> _pageLocator = pageLocator;
+    private readonly ConcurrentStack<Frame> _frameStack = new ConcurrentStack<Frame>();
     private Frame _currentFrame;
-    private readonly ILogger _logger;
-
-    public NavigationService(IPageLocatorService<TNavigationKey> pageLocator, ILogger<NavigationService<TNavigationKey>> logger)
-    {
-        _frameStack = new ConcurrentStack<Frame>();
-        _pageLocator = pageLocator;
-        _logger = logger;
-    }
+    private readonly ILogger _logger = logger;
 
     public int NavigationDepth => _frameStack.Count;
 

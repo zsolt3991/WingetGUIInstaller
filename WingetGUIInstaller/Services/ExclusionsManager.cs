@@ -6,18 +6,12 @@ using WingetGUIInstaller.Constants;
 
 namespace WingetGUIInstaller.Services;
 
-public class ExclusionsManager
+public class ExclusionsManager(ISettingsStorageHelper<string> configurationStore, ILogger<ExclusionsManager> logger)
 {
-    private readonly ISettingsStorageHelper<string> _configurationStore;
-    private readonly ILogger<ExclusionsManager> _logger;
+    private readonly ISettingsStorageHelper<string> _configurationStore = configurationStore;
+    private readonly ILogger<ExclusionsManager> _logger = logger;
     private List<string> _excludedPackageIds;
     private List<string> _excludedPackageSources;
-
-    public ExclusionsManager(ISettingsStorageHelper<string> configurationStore, ILogger<ExclusionsManager> logger)
-    {
-        _configurationStore = configurationStore;
-        _logger = logger;
-    }
 
     public bool ExcludedPackagesEnabled => _configurationStore
         .GetValueOrDefault(ConfigurationPropertyKeys.ExcludedPackagesEnabled, ConfigurationPropertyKeys.ExcludedPackagesEnabledDefaultValue);

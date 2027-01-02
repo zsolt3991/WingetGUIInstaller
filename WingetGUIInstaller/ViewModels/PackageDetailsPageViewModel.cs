@@ -14,13 +14,15 @@ using WingetHelper.Models;
 
 namespace WingetGUIInstaller.ViewModels;
 
-internal sealed partial class PackageDetailsPageViewModel : ObservableObject
+internal sealed partial class PackageDetailsPageViewModel(PackageManager packageManager, DispatcherQueue dispatcherQueue,
+    ToastNotificationManager toastNotificationManager, PackageDetailsCache packageDetailsCache,
+   IPackageDetailsViewModelFactory packageDetailsViewModelFactory) : ObservableObject
 {
-    private readonly PackageManager _packageManager;
-    private readonly DispatcherQueue _dispatcherQueue;
-    private readonly ToastNotificationManager _toastNotificationManager;
-    private readonly PackageDetailsCache _packageDetailsCache;
-    private readonly IPackageDetailsViewModelFactory _packageDetailsViewModelFactory;
+    private readonly PackageManager _packageManager = packageManager;
+    private readonly DispatcherQueue _dispatcherQueue = dispatcherQueue;
+    private readonly ToastNotificationManager _toastNotificationManager = toastNotificationManager;
+    private readonly PackageDetailsCache _packageDetailsCache = packageDetailsCache;
+    private readonly IPackageDetailsViewModelFactory _packageDetailsViewModelFactory = packageDetailsViewModelFactory;
     private readonly ResourceLoader _resourceLoader = ResourceLoader.GetForViewIndependentUse();
 
     [ObservableProperty]
@@ -37,17 +39,6 @@ internal sealed partial class PackageDetailsPageViewModel : ObservableObject
 
     [ObservableProperty]
     public partial PackageDetailsViewModel PackageDetails { get; set; }
-
-    public PackageDetailsPageViewModel(PackageManager packageManager, DispatcherQueue dispatcherQueue,
-        ToastNotificationManager toastNotificationManager, PackageDetailsCache packageDetailsCache,
-       IPackageDetailsViewModelFactory packageDetailsViewModelFactory)
-    {
-        _packageManager = packageManager;
-        _dispatcherQueue = dispatcherQueue;
-        _toastNotificationManager = toastNotificationManager;
-        _packageDetailsCache = packageDetailsCache;
-        _packageDetailsViewModelFactory = packageDetailsViewModelFactory;
-    }
 
     public bool IsInstallSupported => AvailableOperation.HasFlag(AvailableOperation.Install);
 

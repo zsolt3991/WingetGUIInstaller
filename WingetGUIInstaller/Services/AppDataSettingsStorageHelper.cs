@@ -4,16 +4,11 @@ using Microsoft.Windows.Storage;
 
 namespace WingetGUIInstaller.Services;
 
-internal sealed class AppDataSettingsStorageHelper : ISettingsStorageHelper<string>
+internal sealed class AppDataSettingsStorageHelper(IApplicationDataProvider applicationDataProvider) : ISettingsStorageHelper<string>
 {
-    private readonly ApplicationDataContainer _container;
-
-    public AppDataSettingsStorageHelper(IApplicationDataProvider applicationDataProvider)
-    {
-        _container = applicationDataProvider.GetApplicationData().LocalSettings.CreateContainer(
+    private readonly ApplicationDataContainer _container = applicationDataProvider.GetApplicationData().LocalSettings.CreateContainer(
             "settings",
             ApplicationDataCreateDisposition.Always);
-    }
 
     public void Clear()
     {

@@ -3,9 +3,6 @@ using Microsoft.UI.Xaml;
 
 namespace WingetGUIInstaller.Messages;
 
-internal sealed class ThemeChangedMessage : ValueChangedMessage<ElementTheme>
+internal sealed class ThemeChangedMessage(ElementTheme value) : ValueChangedMessage<ElementTheme>(value)
 {
-    public ThemeChangedMessage(ElementTheme value) : base(value)
-    {
-    }
 }

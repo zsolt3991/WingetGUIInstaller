@@ -2,18 +2,13 @@ using WingetHelper.Enums;
 
 namespace WingetHelper.Commands;
 
-public class WingetCommandMetadata<TResult>
+public class WingetCommandMetadata<TResult>(params string[] arguments)
 {
     internal Action<WingetProcessState> ProgressMonitor { get; private set; }
     internal Action<string> OutputListener { get; private set; }
     internal Func<IEnumerable<string>, TResult> ResultDecoder { get; private set; }
-    internal List<string> Arguments { get; private set; }
+    internal List<string> Arguments { get; private set; } = arguments.ToList();
     internal bool AsAdministrator { get; private set; } = false;
-
-    public WingetCommandMetadata(params string[] arguments)
-    {
-        Arguments = arguments.ToList();
-    }
 
     public WingetCommandMetadata<TResult> ConfigureProgressListener(Action<WingetProcessState> progressListener)
     {

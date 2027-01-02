@@ -2,9 +2,6 @@ using CommunityToolkit.Mvvm.Messaging.Messages;
 
 namespace WingetGUIInstaller.Messages;
 
-internal sealed class FilterSourcesListUpdatedMessage : ValueChangedMessage<bool>
+internal sealed class FilterSourcesListUpdatedMessage(bool value) : ValueChangedMessage<bool>(value)
 {
-    public FilterSourcesListUpdatedMessage(bool value) : base(value)
-    {
-    }
 }

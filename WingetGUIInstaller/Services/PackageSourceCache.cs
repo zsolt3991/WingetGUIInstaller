@@ -5,22 +5,15 @@ using WingetHelper.Services;
 
 namespace WingetGUIInstaller.Services;
 
-public sealed class PackageSourceCache
+public sealed class PackageSourceCache(ConsoleOutputCache consoleOutputCache, ICommandExecutor commandExecutor, ILogger<PackageSourceCache> logger)
 {
     // Define a Treshold after which data is automatically fetched again
     private static readonly TimeSpan CacheValidityTreshold = TimeSpan.FromMinutes(5);
-    private readonly ConsoleOutputCache _consoleBuffer;
-    private readonly ICommandExecutor _commandExecutor;
-    private readonly ILogger<PackageSourceCache> _logger;
+    private readonly ConsoleOutputCache _consoleBuffer = consoleOutputCache;
+    private readonly ICommandExecutor _commandExecutor = commandExecutor;
+    private readonly ILogger<PackageSourceCache> _logger = logger;
     private List<WingetPackageSource> _availablePackageSources;
     private DateTimeOffset _lastAvailablePackageSourcesRefresh;
-
-    public PackageSourceCache(ConsoleOutputCache consoleOutputCache, ICommandExecutor commandExecutor, ILogger<PackageSourceCache> logger)
-    {
-        _consoleBuffer = consoleOutputCache;
-        _commandExecutor = commandExecutor;
-        _logger = logger;
-    }
 
     public async Task<List<WingetPackageSource>> GetAvailablePackageSources(bool forceReload = false)
     {

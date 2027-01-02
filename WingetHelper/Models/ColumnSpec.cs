@@ -1,15 +1,8 @@
 namespace WingetHelper.Models;
 
-internal readonly struct ColumnSpec
+internal readonly struct ColumnSpec(string headerName, int dataLength, bool isLastColumn = false)
 {
-    public ColumnSpec(string headerName, int dataLength, bool isLastColumn = false)
-    {
-        Name = headerName;
-        MaxLength = dataLength;
-        IsLastColumn = isLastColumn;
-    }
-
-    public string Name { get; }
-    public int MaxLength { get; }
-    public bool IsLastColumn { get; }
+    public string Name { get; } = headerName;
+    public int MaxLength { get; } = dataLength;
+    public bool IsLastColumn { get; } = isLastColumn;
 }

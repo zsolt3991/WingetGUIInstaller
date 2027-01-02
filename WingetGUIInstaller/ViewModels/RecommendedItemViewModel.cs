@@ -4,32 +4,23 @@ using WingetGUIInstaller.Models;
 
 namespace WingetGUIInstaller.ViewModels;
 
-public sealed partial class RecommendedItemViewModel : ObservableObject
+public sealed partial class RecommendedItemViewModel(RecommendedItem recommendedItem) : ObservableObject
 {
     [ObservableProperty]
-    public partial string Name { get; set; }
+    public partial string Name { get; set; } = recommendedItem.Name;
 
     [ObservableProperty]
-    public partial string Id { get; set; }
+    public partial string Id { get; set; } = recommendedItem.Id;
 
     [ObservableProperty]
-    public partial RecommendationGroupType Group { get; set; }
+    public partial RecommendationGroupType Group { get; set; } = recommendedItem.Group;
 
     [ObservableProperty]
-    public partial bool IsInstalled { get; set; }
+    public partial bool IsInstalled { get; set; } = false;
 
     [ObservableProperty]
-    public partial bool IsSelected { get; set; }
+    public partial bool IsSelected { get; set; } = false;
 
     [ObservableProperty]
     public partial bool HasUpdate { get; set; }
-
-    public RecommendedItemViewModel(RecommendedItem recommendedItem)
-    {
-        Name = recommendedItem.Name;
-        Id = recommendedItem.Id;
-        Group = recommendedItem.Group;
-        IsInstalled = false;
-        IsSelected = false;
-    }
 }

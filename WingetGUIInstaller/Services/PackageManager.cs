@@ -6,21 +6,13 @@ using WingetHelper.Services;
 
 namespace WingetGUIInstaller.Services;
 
-public sealed class PackageManager
+public sealed class PackageManager(ConsoleOutputCache consoleBuffer, PackageCache packageCache, ICommandExecutor commandExecutor,
+    ILogger<PackageManager> logger)
 {
-    private readonly ConsoleOutputCache _consoleBuffer;
-    private readonly PackageCache _packageCache;
-    private readonly ICommandExecutor _commandExecutor;
-    private readonly ILogger<PackageManager> _logger;
-
-    public PackageManager(ConsoleOutputCache consoleBuffer, PackageCache packageCache, ICommandExecutor commandExecutor,
-        ILogger<PackageManager> logger)
-    {
-        _consoleBuffer = consoleBuffer;
-        _packageCache = packageCache;
-        _commandExecutor = commandExecutor;
-        _logger = logger;
-    }
+    private readonly ConsoleOutputCache _consoleBuffer = consoleBuffer;
+    private readonly PackageCache _packageCache = packageCache;
+    private readonly ICommandExecutor _commandExecutor = commandExecutor;
+    private readonly ILogger<PackageManager> _logger = logger;
 
     public async Task<bool> InstallPacakge(string packageId, Action<WingetProcessState> progressListener = default)
     {

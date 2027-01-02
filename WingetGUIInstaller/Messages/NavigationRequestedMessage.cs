@@ -3,9 +3,6 @@ using WingetGUIInstaller.Enums;
 
 namespace WingetGUIInstaller.Messages;
 
-internal sealed class NavigationRequestedMessage : ValueChangedMessage<NavigationItemKey>
+internal sealed class NavigationRequestedMessage(NavigationItemKey value) : ValueChangedMessage<NavigationItemKey>(value)
 {
-    public NavigationRequestedMessage(NavigationItemKey value) : base(value)
-    {
-    }
 }

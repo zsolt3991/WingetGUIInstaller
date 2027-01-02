@@ -4,18 +4,11 @@ using WingetHelper.Services;
 
 namespace WingetGUIInstaller.Services;
 
-public sealed class PackageSourceManager
+public sealed class PackageSourceManager(ConsoleOutputCache consoleBuffer, ICommandExecutor commandExecutor, ILogger<PackageSourceManager> logger)
 {
-    private readonly ConsoleOutputCache _consoleBuffer;
-    private readonly ICommandExecutor _commandExecutor;
-    private readonly ILogger<PackageSourceManager> _logger;
-
-    public PackageSourceManager(ConsoleOutputCache consoleBuffer, ICommandExecutor commandExecutor, ILogger<PackageSourceManager> logger)
-    {
-        _consoleBuffer = consoleBuffer;
-        _commandExecutor = commandExecutor;
-        _logger = logger;
-    }
+    private readonly ConsoleOutputCache _consoleBuffer = consoleBuffer;
+    private readonly ICommandExecutor _commandExecutor = commandExecutor;
+    private readonly ILogger<PackageSourceManager> _logger = logger;
 
     public async Task AddPackageSource(string packageSourceName, string packageSourceArgument, string packageSourceType = default)
     {

@@ -9,20 +9,14 @@ using MsixPackage = Windows.ApplicationModel.Package;
 
 namespace WingetGUIInstaller.Services;
 
-public sealed class GithubUpdateService : IUpdateService
+public sealed class GithubUpdateService(ILogger<GithubUpdateService> logger = null) : IUpdateService
 {
     private const string AccountName = "zsolt3991";
     private const string RepositoryName = "WingetGUIInstaller";
 
-    private readonly ILogger<GithubUpdateService> _logger;
-    private readonly GitHubClient _client;
+    private readonly ILogger<GithubUpdateService> _logger = logger ?? NullLogger<GithubUpdateService>.Instance;
+    private readonly GitHubClient _client = new GitHubClient(new ProductHeaderValue("WingetGUIInstaller"));
     private readonly Windows.Management.Deployment.PackageManager _packageManager = new();
-
-    public GithubUpdateService(ILogger<GithubUpdateService> logger = null)
-    {
-        _logger = logger ?? NullLogger<GithubUpdateService>.Instance;
-        _client = new GitHubClient(new ProductHeaderValue("WingetGUIInstaller"));
-    }
 
     public async Task<IUpdateResponse> CheckForUpdatesAsync()
     {
