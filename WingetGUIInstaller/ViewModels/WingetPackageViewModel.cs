@@ -18,7 +18,7 @@ public sealed partial class WingetPackageViewModel(WingetPackageEntry packageEnt
     public partial string Version { get; set; } = packageEntry.Version;
 
     [ObservableProperty]
-    public partial string Available { get; set; } = packageEntry.Available;
+    public partial string Available { get; set; } = packageEntry.Available ?? string.Empty;
 
     [ObservableProperty]
     public partial string Source { get; set; } = packageEntry.Source;
