@@ -19,9 +19,14 @@
     <File Path="NuGet.config" />
   </Folder>
   <Project Path="WingetGUIInstaller/WingetGUIInstaller.csproj">
-    <BuildType Solution="Release_Unpackaged|Any CPU" Project="Release" />
-    <BuildType Solution="Release_Unpackaged|arm64" Project="Release" />
-    <BuildType Solution="Release_Unpackaged|x86" Project="Release" />
+    <BuildType Solution="Debug_Unpackaged|x64" Project="Debug_Unpackaged" />
+    <BuildType Solution="Debug_Unpackaged|Any CPU" Project="Debug_Unpackaged" />
+    <BuildType Solution="Debug_Unpackaged|arm64" Project="Debug_Unpackaged" />
+    <BuildType Solution="Debug_Unpackaged|x86" Project="Debug_Unpackaged" />
+    <BuildType Solution="Release_Unpackaged|x64" Project="Release_Unpackaged" />
+    <BuildType Solution="Release_Unpackaged|Any CPU" Project="Release_Unpackaged" />
+    <BuildType Solution="Release_Unpackaged|arm64" Project="Release_Unpackaged" />
+    <BuildType Solution="Release_Unpackaged|x86" Project="Release_Unpackaged" />
     <Platform Solution="*|Any CPU" Project="x64" />
     <Platform Solution="*|arm64" Project="arm64" />
     <Platform Solution="*|x64" Project="x64" />

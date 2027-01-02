@@ -14,7 +14,6 @@
     <AppxPackageSigningEnabled>True</AppxPackageSigningEnabled>
     <CsWinRTAotOptimizerEnabled>false</CsWinRTAotOptimizerEnabled>
     <AppxDefaultResourceQualifiers>Language=en-US</AppxDefaultResourceQualifiers>
-    <Nullable>warnings</Nullable>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)' == 'Debug_Unpackaged' Or '$(Configuration)' == 'Release_Unpackaged'">
     <WindowsPackageType>None</WindowsPackageType>
