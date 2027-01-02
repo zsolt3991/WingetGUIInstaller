@@ -80,7 +80,7 @@ public sealed partial class SearchPageViewModel : ObservableObject,
         _packageDetailsCache = packageDetailsCache;
         _packageDetailsViewModelFactory = packageDetailsViewModelFactory;
         _configurationStore = configurationStore;
-        _packages = new ObservableCollection<WingetPackageViewModel>();
+        _packages = [];
         _notificationManager = notificationManager;
         _packages.CollectionChanged += Packages_CollectionChanged;
         PackagesView = new AdvancedCollectionView(_packages, true);
@@ -91,7 +91,7 @@ public sealed partial class SearchPageViewModel : ObservableObject,
     public int SelectedCount => _packages.Any(p => p.IsSelected) ?
         _packages.Count(p => p.IsSelected) : SelectedPackage != default ? 1 : 0;
 
-    public bool CanInstallAll => _packages.Any();
+    public bool CanInstallAll => _packages.Count > 0;
 
     public bool CanInstallSelected => SelectedCount > 0;
 

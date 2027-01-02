@@ -80,7 +80,7 @@ public sealed partial class UpgradePageViewModel : ObservableObject,
         _packageDetailsCache = packageDetailsCache;
         _packageDetailsViewModelFactory = packageDetailsViewModelFactory;
         _configurationStore = configurationStore;
-        _packages = new ObservableCollection<WingetPackageViewModel>();
+        _packages = [];
         _packages.CollectionChanged += Packages_CollectionChanged;
         PackagesView = new AdvancedCollectionView(_packages, true);
         PackagesView.ApplyDefaultPackageSort(_configurationStore);
@@ -90,7 +90,7 @@ public sealed partial class UpgradePageViewModel : ObservableObject,
     public int SelectedCount => _packages.Any(p => p.IsSelected) ?
         _packages.Count(p => p.IsSelected) : SelectedPackage != default ? 1 : 0;
 
-    public bool CanUpgradeAll => _packages.Any();
+    public bool CanUpgradeAll => _packages.Count > 0;
 
     public bool CanUpgradeSelected => SelectedCount > 0;
 

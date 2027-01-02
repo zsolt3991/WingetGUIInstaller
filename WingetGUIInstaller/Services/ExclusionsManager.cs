@@ -87,8 +87,8 @@ public class ExclusionsManager(ISettingsStorageHelper<string> configurationStore
         if (excludedPackageSources.Contains(packageSourceName))
         {
             _logger.LogInformation("Removing exclusion for package source: {PackageSource}", packageSourceName);
-            _excludedPackageSources.Remove(packageSourceName);
-            SavePackageSourceExclusionList(_excludedPackageIds);
+            excludedPackageSources.Remove(packageSourceName);
+            SavePackageSourceExclusionList(excludedPackageSources);
             return true;
         }
         return false;

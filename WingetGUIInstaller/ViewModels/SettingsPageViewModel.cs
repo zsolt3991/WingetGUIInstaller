@@ -48,8 +48,8 @@ public sealed partial class SettingsPageViewModel : ObservableObject
         _logger = logger;
         _applicationLanguages = new List<ApplicationDisplayLanguage>
         {
-            new ApplicationDisplayLanguage{ FriendlyName = "System Default", CultureCode = "default"},
-            new ApplicationDisplayLanguage{ FriendlyName = "English", CultureCode = "en-US"},
+            new() { FriendlyName = "System Default", CultureCode = "default"},
+            new() { FriendlyName = "English", CultureCode = "en-US"},
         };
         _availableThemes = Enum.GetValues<DisplayTheme>();
         _availableLogLevels = Enum.GetValues<LogLevel>();
@@ -187,6 +187,7 @@ public sealed partial class SettingsPageViewModel : ObservableObject
     }
 
     [RelayCommand]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "This method is used as a command and cannot be static.")]
     private async Task OpenLogsFolder()
     {
         await LogStorageHelper.OpenLogFileDirectory();

@@ -153,7 +153,7 @@ public sealed partial class PackageCache(ConsoleOutputCache consoleOutputCache, 
             return false;
         }
 
-        return _installedPackages.Exists(p => string.Equals(p.Id, wingetPackageEntry.Id, StringComparison.InvariantCultureIgnoreCase));
+        return _installedPackages.Exists(p => string.Equals(p.Id, wingetPackageEntry.Id, StringComparison.OrdinalIgnoreCase));
     }
 
     private List<WingetPackageEntry> FilterPackages(

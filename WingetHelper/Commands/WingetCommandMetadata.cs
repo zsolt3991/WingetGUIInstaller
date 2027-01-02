@@ -8,7 +8,7 @@ public class WingetCommandMetadata<TResult>(params string[] arguments)
     internal Action<string>? OutputListener { get; private set; }
     internal Func<IEnumerable<string>, TResult?>? ResultDecoder { get; private set; }
     internal List<string> Arguments { get; private set; } = arguments.ToList();
-    internal bool AsAdministrator { get; private set; } = false;
+    internal bool AsAdministrator { get; private set; }
 
     public WingetCommandMetadata<TResult> ConfigureProgressListener(Action<WingetProcessState> progressListener)
     {
