@@ -1,3 +1,4 @@
+using System.Globalization;
 using CommunityToolkit.Common.Extensions;
 using CommunityToolkit.Helpers;
 using CommunityToolkit.Mvvm.Messaging;
@@ -60,8 +61,8 @@ public sealed class ToastNotificationManager
         AppNotificationBuilder notificationBuilder = new AppNotificationBuilder()
           .AddText(packageName)
           .AddText(installComplete ?
-            string.Format(_resourceLoader.GetString("PackageOperationSuccessfulFormat"), _resourceLoader.GetString(installOperation.GetResourceKey())) :
-            string.Format(_resourceLoader.GetString("PackageOperationFailedFormat"), _resourceLoader.GetString(installOperation.GetResourceKey())));
+            string.Format(CultureInfo.CurrentCulture, _resourceLoader.GetString("PackageOperationSuccessfulFormat"), _resourceLoader.GetString(installOperation.GetResourceKey())) :
+            string.Format(CultureInfo.CurrentCulture, _resourceLoader.GetString("PackageOperationFailedFormat"), _resourceLoader.GetString(installOperation.GetResourceKey())));
 
         _logger.LogDebug("Showing Status Notification for package: {PackageName}", packageName);
         AppNotificationManager.Default.Show(notificationBuilder.BuildNotification());
@@ -75,12 +76,12 @@ public sealed class ToastNotificationManager
         }
 
         AppNotificationBuilder notificationBuilder = new AppNotificationBuilder()
-            .AddText(string.Format(_resourceLoader.GetString("PackageOperationCompleteFormat"), _resourceLoader.GetString(installOperation.GetResourceKey())))
-            .AddText(string.Format(_resourceLoader.GetString("SuccessfulPackageCountFormat"), completedCount));
+            .AddText(string.Format(CultureInfo.CurrentCulture, _resourceLoader.GetString("PackageOperationCompleteFormat"), _resourceLoader.GetString(installOperation.GetResourceKey())))
+            .AddText(string.Format(CultureInfo.CurrentCulture, _resourceLoader.GetString("SuccessfulPackageCountFormat"), completedCount));
 
         if (attemptedCount != completedCount)
         {
-            notificationBuilder.AddText(string.Format(_resourceLoader.GetString("FailedPackageCountFormat"), attemptedCount - completedCount));
+            notificationBuilder.AddText(string.Format(CultureInfo.CurrentCulture, _resourceLoader.GetString("FailedPackageCountFormat"), attemptedCount - completedCount));
         }
 
         _logger.LogDebug("Showing Batch Status Notification");
@@ -99,7 +100,7 @@ public sealed class ToastNotificationManager
         {
             notificationBuilder
                 .AddArgument("redirect", NavigationItemKey.Upgrades.ToString())
-                .AddText(string.Format(_resourceLoader.GetString("FoundPackageUpdatesCountFormat"), updateCount));
+                .AddText(string.Format(CultureInfo.CurrentCulture, _resourceLoader.GetString("FoundPackageUpdatesCountFormat"), updateCount));
         }
         else
         {

@@ -1,3 +1,4 @@
+using System.Globalization;
 using CommunityToolkit.Common.Extensions;
 using CommunityToolkit.Common.Helpers;
 using CommunityToolkit.Helpers;
@@ -150,6 +151,7 @@ public partial class App : Application
             .MinimumLevel.Is(GetLogLevel().ToSerilogLevel())
             .WriteTo.File(Path.Combine(LogStorageHelper.GetLogFileDirectory(), LoggingConstants.LogFileName),
                 outputTemplate: LoggingConstants.LogTemplate,
+                formatProvider: CultureInfo.InvariantCulture,
                 rollingInterval: RollingInterval.Day)
 #if DEBUG
             .WriteTo.Debug(outputTemplate: LoggingConstants.LogTemplate)

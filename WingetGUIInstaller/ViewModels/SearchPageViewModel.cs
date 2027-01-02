@@ -312,7 +312,7 @@ public sealed partial class SearchPageViewModel : ObservableObject,
     {
         if (parameter is SearchArguments searchArguments && !string.IsNullOrEmpty(searchArguments.TagName))
         {
-            SearchQuery = string.Format("[tag] {0}", searchArguments.TagName);
+            SearchQuery = string.Concat("[tag] ", searchArguments.TagName);
             BackroundTaskUtils.RunInBackground(() => SearchPackagesAsync());
         }
     }
