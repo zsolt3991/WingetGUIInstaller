@@ -13,8 +13,7 @@
                                      UpdateChangeLog="{x:Bind ViewModel.UpdateChangeLog, Mode=OneWay}"
                                      UpdateVersion="{x:Bind ViewModel.UpdateVersion, Mode=OneWay}" />
 
-        <controls:NavigationView x:Name="NavView" BackRequested="NavView_BackRequested" IsBackButtonVisible="Visible"
-                                 IsBackEnabled="{x:Bind ContentFrame.CanGoBack, Mode=OneWay}"
+        <controls:NavigationView x:Name="NavView" IsBackButtonVisible="Collapsed" IsPaneToggleButtonVisible="False"
                                  IsEnabled="{x:Bind ViewModel.IsNavigationAllowed, Mode=OneWay}"
                                  IsSettingsVisible="False" OpenPaneLength="280" SelectionChanged="NavView_SelectionChnage">
             <controls:NavigationView.MenuItems>
@@ -50,21 +49,8 @@
                 </controls:NavigationViewItem>
             </controls:NavigationView.FooterMenuItems>
             <Grid>
-                <Frame x:Name="ContentFrame" Margin="0,48,0,0" IsTabStop="True" />
+                <Frame x:Name="ContentFrame" IsTabStop="True" />
             </Grid>
         </controls:NavigationView>
-
-        <VisualStateManager.VisualStateGroups>
-            <VisualStateGroup>
-                <VisualState>
-                    <VisualState.StateTriggers>
-                        <AdaptiveTrigger MinWindowWidth="641" />
-                    </VisualState.StateTriggers>
-                    <VisualState.Setters>
-                        <Setter Target="ContentFrame.Margin" Value="0" />
-                    </VisualState.Setters>
-                </VisualState>
-            </VisualStateGroup>
-        </VisualStateManager.VisualStateGroups>
     </Grid>
 </Page>

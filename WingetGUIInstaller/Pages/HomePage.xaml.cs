@@ -27,6 +27,19 @@ public sealed partial class HomePage : Page
 
     public HomePageViewModel ViewModel { get; }
 
+    private void GoBack()
+    {
+        if (ContentFrame.CanGoBack)
+        {
+            _navigationService.GoBack();
+        }
+    }
+
+    private void ToggleNavigationPane()
+    {
+        NavView.IsPaneOpen = !NavView.IsPaneOpen;
+    }
+
     public HomePage()
     {
         InitializeComponent();
@@ -45,6 +58,14 @@ public sealed partial class HomePage : Page
         WeakReferenceMessenger.Default.Register<NavigationRequestedMessage>(this, (r, m) =>
         {
             DispatcherQueue.TryEnqueue(() => RequestTopLevelNavigation(m.Value));
+        });
+        WeakReferenceMessenger.Default.Register<NavigationPaneToggleRequestedMessage>(this, (r, m) =>
+        {
+            ToggleNavigationPane();
+        });
+        WeakReferenceMessenger.Default.Register<NavigationBackRequestedMessage>(this, (r, m) =>
+        {
+            GoBack();
         });
     }
 
@@ -87,6 +108,11 @@ public sealed partial class HomePage : Page
 
     private void ContentFrame_Navigated(object sender, NavigationEventArgs e)
     {
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            WeakReferenceMessenger.Default.Send(new NavigationBackStateChangedMessage(ContentFrame.CanGoBack));
+        });
+
         if (!TryGetNavigationItem(NavView, e.SourcePageType, out NavigationViewItem? navigationItem))
         {
             return;
@@ -168,11 +194,5 @@ public sealed partial class HomePage : Page
         {
             RequestTopLevelNavigation(navItemTag, args.RecommendedNavigationTransitionInfo);
         }
-    }
-
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "Parameters are required by the event handler delegate.")]
-    private void NavView_BackRequested(NavigationView sender, NavigationViewBackRequestedEventArgs args)
-    {
-        _navigationService.GoBack();
     }
 }

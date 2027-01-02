@@ -26,10 +26,18 @@ public sealed partial class MainWindow : Window
     {
         InitializeComponent();
 
+        ExtendsContentIntoTitleBar = true;
+        SetTitleBar(AppTitleBar);
+
         _themeListener = new ThemeListenerWithWindow(this);
         _navigationService = Ioc.Default.GetRequiredService<IMultiLevelNavigationService<NavigationItemKey>>();
         _applicationDataStorageHelper = Ioc.Default.GetRequiredService<ISettingsStorageHelper<string>>();
+        AppTitleBar.IsBackButtonEnabled = false;
         _navigationService.AddNavigationLevel(RootFrame);
+        WeakReferenceMessenger.Default.Register<NavigationBackStateChangedMessage>(this, (recipient, message) =>
+        {
+            AppTitleBar.IsBackButtonEnabled = message.Value;
+        });
         _navigationService.Navigate(NavigationItemKey.Home, null);
         _themeListener.ThemeChanged += ThemeListener_ThemeChanged;
 #if UNPACKAGED
@@ -60,10 +68,27 @@ public sealed partial class MainWindow : Window
 
         Closed += (sender, args) =>
         {
+            WeakReferenceMessenger.Default.UnregisterAll(this);
             RootFrame = null;
             _themeListener.Dispose();
             _navigationService.ClearNavigationStack();
         };
+    }
+
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0051:Remove unused private members", Justification = "Referenced by XAML event handler.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "Parameters are required by the event handler delegate.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "XAML event handlers must be instance methods.")]
+    private void AppTitleBar_BackRequested(Microsoft.UI.Xaml.Controls.TitleBar sender, object args)
+    {
+        WeakReferenceMessenger.Default.Send(new NavigationBackRequestedMessage());
+    }
+
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0051:Remove unused private members", Justification = "Referenced by XAML event handler.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "Parameters are required by the event handler delegate.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "XAML event handlers must be instance methods.")]
+    private void AppTitleBar_PaneToggleRequested(Microsoft.UI.Xaml.Controls.TitleBar sender, object args)
+    {
+        WeakReferenceMessenger.Default.Send(new NavigationPaneToggleRequestedMessage());
     }
 
     private ElementTheme UserTheme => (ElementTheme)_applicationDataStorageHelper
