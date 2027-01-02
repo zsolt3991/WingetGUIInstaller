@@ -27,6 +27,19 @@ public sealed partial class HomePage : Page
 
     public HomePageViewModel ViewModel { get; }
 
+    public void GoBack()
+    {
+        if (ContentFrame.CanGoBack)
+        {
+            _navigationService.GoBack();
+        }
+    }
+
+    public void ToggleNavigationPane()
+    {
+        NavView.IsPaneOpen = !NavView.IsPaneOpen;
+    }
+
     public HomePage()
     {
         InitializeComponent();
@@ -87,6 +100,11 @@ public sealed partial class HomePage : Page
 
     private void ContentFrame_Navigated(object sender, NavigationEventArgs e)
     {
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            WeakReferenceMessenger.Default.Send(new NavigationBackStateChangedMessage(ContentFrame.CanGoBack));
+        });
+
         if (!TryGetNavigationItem(NavView, e.SourcePageType, out NavigationViewItem? navigationItem))
         {
             return;
@@ -168,11 +186,5 @@ public sealed partial class HomePage : Page
         {
             RequestTopLevelNavigation(navItemTag, args.RecommendedNavigationTransitionInfo);
         }
-    }
-
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "Parameters are required by the event handler delegate.")]
-    private void NavView_BackRequested(NavigationView sender, NavigationViewBackRequestedEventArgs args)
-    {
-        _navigationService.GoBack();
     }
 }
