@@ -1,11 +1,10 @@
-﻿using CommunityToolkit.Mvvm.Messaging.Messages;
+using CommunityToolkit.Mvvm.Messaging.Messages;
 
-namespace WingetGUIInstaller.Messages
+namespace WingetGUIInstaller.Messages;
+
+internal sealed class CommandlineOutputMessage : ValueChangedMessage<string>
 {
-    internal sealed class CommandlineOutputMessage : ValueChangedMessage<string>
+    public CommandlineOutputMessage(string value) : base(value)
     {
-        public CommandlineOutputMessage(string value) : base(value)
-        {
-        }
     }
 }

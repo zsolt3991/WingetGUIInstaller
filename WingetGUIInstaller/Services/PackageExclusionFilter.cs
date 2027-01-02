@@ -1,4 +1,3 @@
-using System;
 using WingetHelper.Models;
 
 namespace WingetGUIInstaller.Services;

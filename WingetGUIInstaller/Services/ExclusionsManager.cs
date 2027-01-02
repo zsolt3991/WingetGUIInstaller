@@ -1,171 +1,169 @@
-﻿using CommunityToolkit.Common.Extensions;
+using System.Text.Json;
+using CommunityToolkit.Common.Extensions;
 using CommunityToolkit.Helpers;
 using Microsoft.Extensions.Logging;
-using System.Collections.Generic;
-using System.Text.Json;
 using WingetGUIInstaller.Constants;
 
-namespace WingetGUIInstaller.Services
+namespace WingetGUIInstaller.Services;
+
+public class ExclusionsManager
 {
-    public class ExclusionsManager
+    private readonly ISettingsStorageHelper<string> _configurationStore;
+    private readonly ILogger<ExclusionsManager> _logger;
+    private List<string> _excludedPackageIds;
+    private List<string> _excludedPackageSources;
+
+    public ExclusionsManager(ISettingsStorageHelper<string> configurationStore, ILogger<ExclusionsManager> logger)
     {
-        private readonly ISettingsStorageHelper<string> _configurationStore;
-        private readonly ILogger<ExclusionsManager> _logger;
-        private List<string> _excludedPackageIds;
-        private List<string> _excludedPackageSources;
+        _configurationStore = configurationStore;
+        _logger = logger;
+    }
 
-        public ExclusionsManager(ISettingsStorageHelper<string> configurationStore, ILogger<ExclusionsManager> logger)
+    public bool ExcludedPackagesEnabled => _configurationStore
+        .GetValueOrDefault(ConfigurationPropertyKeys.ExcludedPackagesEnabled, ConfigurationPropertyKeys.ExcludedPackagesEnabledDefaultValue);
+
+    public bool ExcludePackagesWithoutSourceEnabled => _configurationStore
+        .GetValueOrDefault(ConfigurationPropertyKeys.ExcludePackagesWithoutSource, ConfigurationPropertyKeys.ExcludePackagesWithoutSourceDefaultValue);
+
+    public bool ExcludedPackageSourcesEnabled => _configurationStore
+        .GetValueOrDefault(ConfigurationPropertyKeys.PackageSourceFilteringEnabled, ConfigurationPropertyKeys.PackageSourceFilteringEnabledDefaultValue);
+
+    internal PackageExclusionContext CreatePackageExclusionContext()
+    {
+        return new PackageExclusionContext(
+            ExcludePackagesWithoutSourceEnabled,
+            ExcludedPackageSourcesEnabled,
+            ExcludedPackagesEnabled,
+            source => IsPackageSourceExcluded(source, true),
+            packageId => IsPackageExcluded(packageId, true));
+    }
+
+    public bool AddPackageExclusion(string exclusionId)
+    {
+        if (_excludedPackageIds == default)
         {
-            _configurationStore = configurationStore;
-            _logger = logger;
+            _excludedPackageIds = LoadPackageExclusionList();
+        }
+        if (!_excludedPackageIds.Contains(exclusionId))
+        {
+            _logger.LogInformation("Excluding package: {PackageId}", exclusionId);
+            _excludedPackageIds.Add(exclusionId);
+            SavePackageExclusionList(_excludedPackageIds);
+            return true;
+        }
+        return false;
+    }
+
+    public bool RemovePackageExclusion(string exclusionId)
+    {
+        if (_excludedPackageIds == default)
+        {
+            _excludedPackageIds = LoadPackageExclusionList();
+        }
+        if (_excludedPackageIds.Contains(exclusionId))
+        {
+            _logger.LogInformation("Removing exclusion for package: {PackageId}", exclusionId);
+            _excludedPackageIds.Remove(exclusionId);
+            SavePackageExclusionList(_excludedPackageIds);
+            return true;
+        }
+        return false;
+    }
+
+    public bool IsPackageExcluded(string exclusionId, bool overrideFeatureEnabled = false)
+    {
+        if (_excludedPackageIds == default)
+        {
+            _excludedPackageIds = LoadPackageExclusionList();
+        }
+        if (_excludedPackageIds.Contains(exclusionId))
+        {
+            return overrideFeatureEnabled || ExcludedPackagesEnabled;
+        }
+        return false;
+    }
+
+    public bool AddPackageSourceExclusion(string packageSourceName)
+    {
+        if (_excludedPackageSources == default)
+        {
+            _excludedPackageSources = LoadPackageSourceExclusionList();
+        }
+        if (!_excludedPackageSources.Contains(packageSourceName))
+        {
+            _logger.LogInformation("Excluding package source: {PackageSource}", packageSourceName);
+            _excludedPackageSources.Add(packageSourceName);
+            SavePackageSourceExclusionList(_excludedPackageSources);
+            return true;
+        }
+        return false;
+    }
+
+    public bool RemovePackageSourceExclusion(string packageSourceName)
+    {
+        if (_excludedPackageSources == default)
+        {
+            _excludedPackageSources = LoadPackageSourceExclusionList();
+        }
+        if (_excludedPackageSources.Contains(packageSourceName))
+        {
+
+            _logger.LogInformation("Removing exclusion for package source: {PackageSource}", packageSourceName);
+            _excludedPackageSources.Remove(packageSourceName);
+            SavePackageSourceExclusionList(_excludedPackageIds);
+            return true;
+        }
+        return false;
+    }
+
+    public bool IsPackageSourceExcluded(string packageSourceName, bool overrideFeatureEnabled = false)
+    {
+        if (_excludedPackageSources == default)
+        {
+            _excludedPackageSources = LoadPackageSourceExclusionList();
+        }
+        if (_excludedPackageSources.Contains(packageSourceName))
+        {
+            return overrideFeatureEnabled || ExcludedPackageSourcesEnabled;
+        }
+        return false;
+    }
+
+    private List<string> LoadPackageExclusionList()
+    {
+        string storedIds = _configurationStore.GetValueOrDefault(ConfigurationPropertyKeys.ExcludedPackageIds,
+            ConfigurationPropertyKeys.ExcludedPackageIdsDefaultValue);
+
+        if (string.IsNullOrEmpty(storedIds))
+        {
+            return new List<string>();
         }
 
-        public bool ExcludedPackagesEnabled => _configurationStore
-            .GetValueOrDefault(ConfigurationPropertyKeys.ExcludedPackagesEnabled, ConfigurationPropertyKeys.ExcludedPackagesEnabledDefaultValue);
+        return JsonSerializer.Deserialize<List<string>>(storedIds);
+    }
 
-        public bool ExcludePackagesWithoutSourceEnabled => _configurationStore
-            .GetValueOrDefault(ConfigurationPropertyKeys.ExcludePackagesWithoutSource, ConfigurationPropertyKeys.ExcludePackagesWithoutSourceDefaultValue);
+    private void SavePackageExclusionList(List<string> exclusionList)
+    {
+        string idsToStore = JsonSerializer.Serialize(exclusionList);
+        _configurationStore.Save(ConfigurationPropertyKeys.ExcludedPackageIds, idsToStore);
+    }
 
-        public bool ExcludedPackageSourcesEnabled => _configurationStore
-            .GetValueOrDefault(ConfigurationPropertyKeys.PackageSourceFilteringEnabled, ConfigurationPropertyKeys.PackageSourceFilteringEnabledDefaultValue);
+    private List<string> LoadPackageSourceExclusionList()
+    {
+        string storedSources = _configurationStore.GetValueOrDefault(ConfigurationPropertyKeys.DisabledPackageSources,
+            ConfigurationPropertyKeys.DisabledPackageSourcesDefaultValue);
 
-        internal PackageExclusionContext CreatePackageExclusionContext()
+        if (string.IsNullOrEmpty(storedSources))
         {
-            return new PackageExclusionContext(
-                ExcludePackagesWithoutSourceEnabled,
-                ExcludedPackageSourcesEnabled,
-                ExcludedPackagesEnabled,
-                source => IsPackageSourceExcluded(source, true),
-                packageId => IsPackageExcluded(packageId, true));
+            return new List<string>();
         }
 
-        public bool AddPackageExclusion(string exclusionId)
-        {
-            if (_excludedPackageIds == default)
-            {
-                _excludedPackageIds = LoadPackageExclusionList();
-            }
-            if (!_excludedPackageIds.Contains(exclusionId))
-            {
-                _logger.LogInformation("Excluding package: {PackageId}", exclusionId);
-                _excludedPackageIds.Add(exclusionId);
-                SavePackageExclusionList(_excludedPackageIds);
-                return true;
-            }
-            return false;
-        }
+        return JsonSerializer.Deserialize<List<string>>(storedSources);
+    }
 
-        public bool RemovePackageExclusion(string exclusionId)
-        {
-            if (_excludedPackageIds == default)
-            {
-                _excludedPackageIds = LoadPackageExclusionList();
-            }
-            if (_excludedPackageIds.Contains(exclusionId))
-            {
-                _logger.LogInformation("Removing exclusion for package: {PackageId}", exclusionId);
-                _excludedPackageIds.Remove(exclusionId);
-                SavePackageExclusionList(_excludedPackageIds);
-                return true;
-            }
-            return false;
-        }
-
-        public bool IsPackageExcluded(string exclusionId, bool overrideFeatureEnabled = false)
-        {
-            if (_excludedPackageIds == default)
-            {
-                _excludedPackageIds = LoadPackageExclusionList();
-            }
-            if (_excludedPackageIds.Contains(exclusionId))
-            {
-                return overrideFeatureEnabled || ExcludedPackagesEnabled;
-            }
-            return false;
-        }
-
-        public bool AddPackageSourceExclusion(string packageSourceName)
-        {
-            if (_excludedPackageSources == default)
-            {
-                _excludedPackageSources = LoadPackageSourceExclusionList();
-            }
-            if (!_excludedPackageSources.Contains(packageSourceName))
-            {
-                _logger.LogInformation("Excluding package source: {PackageSource}", packageSourceName);
-                _excludedPackageSources.Add(packageSourceName);
-                SavePackageSourceExclusionList(_excludedPackageSources);
-                return true;
-            }
-            return false;
-        }
-
-        public bool RemovePackageSourceExclusion(string packageSourceName)
-        {
-            if (_excludedPackageSources == default)
-            {
-                _excludedPackageSources = LoadPackageSourceExclusionList();
-            }
-            if (_excludedPackageSources.Contains(packageSourceName))
-            {
-
-                _logger.LogInformation("Removing exclusion for package source: {PackageSource}", packageSourceName);
-                _excludedPackageSources.Remove(packageSourceName);
-                SavePackageSourceExclusionList(_excludedPackageIds);
-                return true;
-            }
-            return false;
-        }
-
-        public bool IsPackageSourceExcluded(string packageSourceName, bool overrideFeatureEnabled = false)
-        {
-            if (_excludedPackageSources == default)
-            {
-                _excludedPackageSources = LoadPackageSourceExclusionList();
-            }
-            if (_excludedPackageSources.Contains(packageSourceName))
-            {
-                return overrideFeatureEnabled || ExcludedPackageSourcesEnabled;
-            }
-            return false;
-        }
-
-        private List<string> LoadPackageExclusionList()
-        {
-            var storedIds = _configurationStore.GetValueOrDefault(ConfigurationPropertyKeys.ExcludedPackageIds,
-                ConfigurationPropertyKeys.ExcludedPackageIdsDefaultValue);
-
-            if (string.IsNullOrEmpty(storedIds))
-            {
-                return new List<string>();
-            }
-
-            return JsonSerializer.Deserialize<List<string>>(storedIds);
-        }
-
-        private void SavePackageExclusionList(List<string> exclusionList)
-        {
-            var idsToStore = JsonSerializer.Serialize(exclusionList);
-            _configurationStore.Save(ConfigurationPropertyKeys.ExcludedPackageIds, idsToStore);
-        }
-
-        private List<string> LoadPackageSourceExclusionList()
-        {
-            var storedSources = _configurationStore.GetValueOrDefault(ConfigurationPropertyKeys.DisabledPackageSources,
-                ConfigurationPropertyKeys.DisabledPackageSourcesDefaultValue);
-
-            if (string.IsNullOrEmpty(storedSources))
-            {
-                return new List<string>();
-            }
-
-            return JsonSerializer.Deserialize<List<string>>(storedSources);
-        }
-
-        private void SavePackageSourceExclusionList(List<string> packageSources)
-        {
-            var sourcesToStore = JsonSerializer.Serialize(packageSources);
-            _configurationStore.Save(ConfigurationPropertyKeys.DisabledPackageSources, sourcesToStore);
-        }
+    private void SavePackageSourceExclusionList(List<string> packageSources)
+    {
+        string sourcesToStore = JsonSerializer.Serialize(packageSources);
+        _configurationStore.Save(ConfigurationPropertyKeys.DisabledPackageSources, sourcesToStore);
     }
 }

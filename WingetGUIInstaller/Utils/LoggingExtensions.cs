@@ -1,22 +1,21 @@
-﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging;
 using Serilog.Events;
 
-namespace WingetGUIInstaller.Utils
+namespace WingetGUIInstaller.Utils;
+
+internal static class LoggingExtensions
 {
-    internal static class LoggingExtensions
+    public static LogEventLevel ToSerilogLevel(this LogLevel logLevel)
     {
-        public static LogEventLevel ToSerilogLevel(this LogLevel logLevel)
+        return logLevel switch
         {
-            return logLevel switch
-            {
-                LogLevel.Trace => LogEventLevel.Verbose,
-                LogLevel.Debug => LogEventLevel.Debug,
-                LogLevel.Information => LogEventLevel.Information,
-                LogLevel.Warning => LogEventLevel.Warning,
-                LogLevel.Error => LogEventLevel.Error,
-                LogLevel.Critical => LogEventLevel.Fatal,
-                _ => LogEventLevel.Information,
-            };
-        }
+            LogLevel.Trace => LogEventLevel.Verbose,
+            LogLevel.Debug => LogEventLevel.Debug,
+            LogLevel.Information => LogEventLevel.Information,
+            LogLevel.Warning => LogEventLevel.Warning,
+            LogLevel.Error => LogEventLevel.Error,
+            LogLevel.Critical => LogEventLevel.Fatal,
+            _ => LogEventLevel.Information,
+        };
     }
 }

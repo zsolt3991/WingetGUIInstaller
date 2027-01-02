@@ -1,14 +1,13 @@
-﻿using CommunityToolkit.WinUI.Converters;
+using CommunityToolkit.WinUI.Converters;
 using Microsoft.UI.Xaml;
 
-namespace WingetGUIInstaller.Utils
+namespace WingetGUIInstaller.Utils;
+
+public sealed class NegatedBoolToVisibilityConverter : BoolToObjectConverter
 {
-    public sealed class NegatedBoolToVisibilityConverter : BoolToObjectConverter
+    public NegatedBoolToVisibilityConverter()
     {
-        public NegatedBoolToVisibilityConverter()
-        {
-            TrueValue = Visibility.Collapsed;
-            FalseValue = Visibility.Visible;
-        }
+        TrueValue = Visibility.Collapsed;
+        FalseValue = Visibility.Visible;
     }
 }

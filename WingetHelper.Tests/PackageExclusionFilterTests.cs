@@ -13,7 +13,7 @@ public class PackageExclusionFilterTests
     [InlineData(false, false)]
     public void ShouldExclude_AppliesMissingSourceFilter(bool excludePackagesWithoutSource, bool expected)
     {
-        var excluded = ShouldExclude(
+        bool excluded = ShouldExclude(
             new WingetPackageEntry { Id = "Contoso.Allowed", Source = string.Empty },
             CreateContext(excludePackagesWithoutSource: excludePackagesWithoutSource));
 
@@ -29,7 +29,7 @@ public class PackageExclusionFilterTests
         string source,
         bool expected)
     {
-        var excluded = ShouldExclude(
+        bool excluded = ShouldExclude(
             new WingetPackageEntry { Id = "Contoso.Allowed", Source = source },
             CreateContext(sourceFilteringEnabled: sourceFilteringEnabled));
 
@@ -45,7 +45,7 @@ public class PackageExclusionFilterTests
         string packageId,
         bool expected)
     {
-        var excluded = ShouldExclude(
+        bool excluded = ShouldExclude(
             new WingetPackageEntry { Id = packageId, Source = "winget" },
             CreateContext(packageFilteringEnabled: packageFilteringEnabled));
 
@@ -59,7 +59,7 @@ public class PackageExclusionFilterTests
         bool excludePackagesWithoutSource,
         bool sourceFilteringEnabled)
     {
-        var excluded = ShouldExclude(
+        bool excluded = ShouldExclude(
             new WingetPackageEntry { Id = ExcludedPackageId, Source = "winget" },
             CreateContext(
                 excludePackagesWithoutSource,
@@ -77,7 +77,7 @@ public class PackageExclusionFilterTests
         bool excludePackagesWithoutSource,
         bool sourceFilteringEnabled)
     {
-        var excluded = ShouldExclude(
+        bool excluded = ShouldExclude(
             new WingetPackageEntry { Id = "Contoso.Allowed", Source = source },
             CreateContext(excludePackagesWithoutSource, sourceFilteringEnabled),
             ignoreSourceExclusion: true);
@@ -88,7 +88,7 @@ public class PackageExclusionFilterTests
     [Fact]
     public void ShouldExclude_IgnorePackageExclusionBypassesPackageIdFilter()
     {
-        var excluded = ShouldExclude(
+        bool excluded = ShouldExclude(
             new WingetPackageEntry { Id = ExcludedPackageId, Source = "winget" },
             CreateContext(packageFilteringEnabled: true),
             ignorePackageExclusion: true);

@@ -1,11 +1,10 @@
-﻿using CommunityToolkit.Mvvm.Messaging.Messages;
+using CommunityToolkit.Mvvm.Messaging.Messages;
 
-namespace WingetGUIInstaller.Messages
+namespace WingetGUIInstaller.Messages;
+
+internal sealed class TopLevelNavigationAllowedMessage : ValueChangedMessage<bool>
 {
-    internal sealed class TopLevelNavigationAllowedMessage : ValueChangedMessage<bool>
+    public TopLevelNavigationAllowedMessage(bool value) : base(value)
     {
-        public TopLevelNavigationAllowedMessage(bool value) : base(value)
-        {
-        }
     }
 }

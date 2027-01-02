@@ -1,11 +1,10 @@
-﻿using CommunityToolkit.Mvvm.Messaging.Messages;
+using CommunityToolkit.Mvvm.Messaging.Messages;
 
-namespace WingetGUIInstaller.Messages
+namespace WingetGUIInstaller.Messages;
+
+internal sealed class ConsoleEnabledChangeMessage : ValueChangedMessage<bool>
 {
-    internal sealed class ConsoleEnabledChangeMessage : ValueChangedMessage<bool>
+    public ConsoleEnabledChangeMessage(bool value) : base(value)
     {
-        public ConsoleEnabledChangeMessage(bool value) : base(value)
-        {
-        }
     }
 }

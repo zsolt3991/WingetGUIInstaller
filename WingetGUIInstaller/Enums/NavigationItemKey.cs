@@ -1,18 +1,17 @@
-﻿namespace WingetGUIInstaller.Enums
+namespace WingetGUIInstaller.Enums;
+
+public enum NavigationItemKey
 {
-    public enum NavigationItemKey
-    {
-        About,
-        Console,
-        Home,
-        ImportExport,
-        InstalledPackages,
-        PackageDetails,
-        PackageSources,
-        Recommendations,
-        Search,
-        Settings,
-        Upgrades,
-        ExcludedPackages
-    }
+    About,
+    Console,
+    Home,
+    ImportExport,
+    InstalledPackages,
+    PackageDetails,
+    PackageSources,
+    Recommendations,
+    Search,
+    Settings,
+    Upgrades,
+    ExcludedPackages
 }

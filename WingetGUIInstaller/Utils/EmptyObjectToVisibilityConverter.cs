@@ -1,14 +1,13 @@
-﻿using CommunityToolkit.WinUI.Converters;
+using CommunityToolkit.WinUI.Converters;
 using Microsoft.UI.Xaml;
 
-namespace WingetGUIInstaller.Utils
+namespace WingetGUIInstaller.Utils;
+
+internal sealed class EmptyObjectToVisibilityConverter : EmptyObjectToObjectConverter
 {
-    internal sealed class EmptyObjectToVisibilityConverter : EmptyObjectToObjectConverter
+    public EmptyObjectToVisibilityConverter()
     {
-        public EmptyObjectToVisibilityConverter()
-        {
-            EmptyValue = Visibility.Collapsed;
-            NotEmptyValue = Visibility.Visible;
-        }
+        EmptyValue = Visibility.Collapsed;
+        NotEmptyValue = Visibility.Visible;
     }
 }

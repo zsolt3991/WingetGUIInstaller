@@ -1,9 +1,8 @@
-namespace WingetGUIInstaller.Enums
+namespace WingetGUIInstaller.Enums;
+
+public enum PackageSortColumn
 {
-    public enum PackageSortColumn
-    {
-        Name,
-        Id,
-        Source
-    }
+    Name,
+    Id,
+    Source
 }

@@ -1,11 +1,10 @@
-﻿using CommunityToolkit.Mvvm.Messaging.Messages;
+using CommunityToolkit.Mvvm.Messaging.Messages;
 
-namespace WingetGUIInstaller.Messages
+namespace WingetGUIInstaller.Messages;
+
+internal sealed class FilterSourcesListUpdatedMessage : ValueChangedMessage<bool>
 {
-    internal sealed class FilterSourcesListUpdatedMessage : ValueChangedMessage<bool>
+    public FilterSourcesListUpdatedMessage(bool value) : base(value)
     {
-        public FilterSourcesListUpdatedMessage(bool value) : base(value)
-        {
-        }
     }
 }

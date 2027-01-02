@@ -1,89 +1,75 @@
-﻿using Microsoft.Extensions.Logging;
-using System;
 using System.Collections.Concurrent;
-using System.Linq;
-using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
 using WingetHelper.Commands;
 using WingetHelper.Models;
 using WingetHelper.Services;
 
-namespace WingetGUIInstaller.Services
+namespace WingetGUIInstaller.Services;
+
+public sealed class PackageDetailsCache
 {
-    public sealed class PackageDetailsCache
+    private const int DetailsCacheSize = 5;
+    private static readonly TimeSpan CacheValidityTreshold = TimeSpan.FromMinutes(5);
+    private readonly ConcurrentQueue<QueueElement> _packageDetailsCache;
+    private readonly ILogger<PackageDetailsCache> _logger;
+    private readonly ICommandExecutor _commandExecutor;
+    private readonly ConsoleOutputCache _consoleBuffer;
+
+    public PackageDetailsCache(ILogger<PackageDetailsCache> logger, ICommandExecutor commandExecutor,
+        ConsoleOutputCache consoleBuffer)
     {
-        private const int DetailsCacheSize = 5;
-        private static readonly TimeSpan CacheValidityTreshold = TimeSpan.FromMinutes(5);
-        private readonly ConcurrentQueue<QueueElement> _packageDetailsCache;
-        private readonly ILogger<PackageDetailsCache> _logger;
-        private readonly ICommandExecutor _commandExecutor;
-        private readonly ConsoleOutputCache _consoleBuffer;
+        _packageDetailsCache = new ConcurrentQueue<QueueElement>();
+        _logger = logger;
+        _commandExecutor = commandExecutor;
+        _consoleBuffer = consoleBuffer;
+    }
 
-        public PackageDetailsCache(ILogger<PackageDetailsCache> logger, ICommandExecutor commandExecutor,
-            ConsoleOutputCache consoleBuffer)
+    public async Task<WingetPackageDetails> GetPackageDetails(string packageId, bool forceReload = false)
+    {
+        QueueElement cachedPackage = _packageDetailsCache.FirstOrDefault(p => p.PackageId == packageId);
+        if (cachedPackage != default)
         {
-            _packageDetailsCache = new ConcurrentQueue<QueueElement>();
-            _logger = logger;
-            _commandExecutor = commandExecutor;
-            _consoleBuffer = consoleBuffer;
-        }
-
-        public async Task<WingetPackageDetails> GetPackageDetails(string packageId, bool forceReload = false)
-        {
-            var cachedPackage = _packageDetailsCache.FirstOrDefault(p => p.PackageId == packageId);
-            if (cachedPackage != default)
+            if (forceReload || DateTimeOffset.UtcNow.Subtract(CacheValidityTreshold) >= cachedPackage.LastUpdated)
             {
-                if (forceReload || DateTimeOffset.UtcNow.Subtract(CacheValidityTreshold) >= cachedPackage.LastUpdated)
-                {
-                    _logger.LogInformation("Package details refresh required. Force: {Force}", forceReload);
-                    return await LoadPackageDetailsAsync(packageId);
-                }
-                else
-                {
-                    return cachedPackage.PackageDetails;
-                }
-            }
-
-            return await LoadPackageDetailsAsync(packageId);
-        }
-
-        private async Task<WingetPackageDetails> LoadPackageDetailsAsync(string packageId)
-        {
-            var detailsCommand = PackageCommands.GetPackageDetails(packageId)
-               .ConfigureOutputListener(_consoleBuffer.IngestMessage);
-            var details = await _commandExecutor.ExecuteCommandAsync(detailsCommand);
-
-            if (details == default)
-            {
-                _logger.LogWarning("No package details for packageId: {PackageId}", packageId);
-                return default;
-            }
-
-            if (_packageDetailsCache.Count >= DetailsCacheSize)
-            {
-                var cachedPackage = _packageDetailsCache.FirstOrDefault(p => p.PackageId == packageId);
-                if (cachedPackage != default)
-                {
-                    _logger.LogInformation("Updating cached package details for packageId: {PackageId}", packageId);
-                    cachedPackage.PackageDetails = details;
-                    cachedPackage.LastUpdated = DateTimeOffset.UtcNow;
-                }
-                else
-                {
-                    if (_packageDetailsCache.TryDequeue(out var itemToRemove))
-                    {
-                        _logger.LogInformation("Removed cached package details for packageId: {PackageId}", itemToRemove?.PackageId);
-                    }
-                    _packageDetailsCache.Enqueue(new QueueElement
-                    {
-                        PackageId = packageId,
-                        PackageDetails = details,
-                        LastUpdated = DateTimeOffset.UtcNow
-                    });
-                    _logger.LogInformation("Added package details to cache for packageId: {PackageId}", packageId);
-                }
+                _logger.LogInformation("Package details refresh required. Force: {Force}", forceReload);
+                return await LoadPackageDetailsAsync(packageId);
             }
             else
             {
+                return cachedPackage.PackageDetails;
+            }
+        }
+
+        return await LoadPackageDetailsAsync(packageId);
+    }
+
+    private async Task<WingetPackageDetails> LoadPackageDetailsAsync(string packageId)
+    {
+        WingetCommandMetadata<WingetPackageDetails> detailsCommand = PackageCommands.GetPackageDetails(packageId)
+           .ConfigureOutputListener(_consoleBuffer.IngestMessage);
+        WingetPackageDetails details = await _commandExecutor.ExecuteCommandAsync(detailsCommand);
+
+        if (details == default)
+        {
+            _logger.LogWarning("No package details for packageId: {PackageId}", packageId);
+            return default;
+        }
+
+        if (_packageDetailsCache.Count >= DetailsCacheSize)
+        {
+            QueueElement cachedPackage = _packageDetailsCache.FirstOrDefault(p => p.PackageId == packageId);
+            if (cachedPackage != default)
+            {
+                _logger.LogInformation("Updating cached package details for packageId: {PackageId}", packageId);
+                cachedPackage.PackageDetails = details;
+                cachedPackage.LastUpdated = DateTimeOffset.UtcNow;
+            }
+            else
+            {
+                if (_packageDetailsCache.TryDequeue(out QueueElement itemToRemove))
+                {
+                    _logger.LogInformation("Removed cached package details for packageId: {PackageId}", itemToRemove?.PackageId);
+                }
                 _packageDetailsCache.Enqueue(new QueueElement
                 {
                     PackageId = packageId,
@@ -92,15 +78,25 @@ namespace WingetGUIInstaller.Services
                 });
                 _logger.LogInformation("Added package details to cache for packageId: {PackageId}", packageId);
             }
-
-            return details;
         }
-
-        private sealed class QueueElement
+        else
         {
-            public string PackageId { get; init; }
-            public DateTimeOffset LastUpdated { get; set; }
-            public WingetPackageDetails PackageDetails { get; set; }
+            _packageDetailsCache.Enqueue(new QueueElement
+            {
+                PackageId = packageId,
+                PackageDetails = details,
+                LastUpdated = DateTimeOffset.UtcNow
+            });
+            _logger.LogInformation("Added package details to cache for packageId: {PackageId}", packageId);
         }
+
+        return details;
+    }
+
+    private sealed class QueueElement
+    {
+        public string PackageId { get; init; }
+        public DateTimeOffset LastUpdated { get; set; }
+        public WingetPackageDetails PackageDetails { get; set; }
     }
 }

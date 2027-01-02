@@ -1,12 +1,11 @@
-﻿using CommunityToolkit.Mvvm.Messaging.Messages;
+using CommunityToolkit.Mvvm.Messaging.Messages;
 using Microsoft.UI.Xaml;
 
-namespace WingetGUIInstaller.Messages
+namespace WingetGUIInstaller.Messages;
+
+internal sealed class ThemeChangedMessage : ValueChangedMessage<ElementTheme>
 {
-    internal sealed class ThemeChangedMessage : ValueChangedMessage<ElementTheme>
+    public ThemeChangedMessage(ElementTheme value) : base(value)
     {
-        public ThemeChangedMessage(ElementTheme value) : base(value)
-        {
-        }
     }
 }

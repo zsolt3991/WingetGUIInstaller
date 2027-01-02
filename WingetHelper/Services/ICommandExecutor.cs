@@ -1,10 +1,8 @@
-﻿using System.Threading.Tasks;
 using WingetHelper.Commands;
 
-namespace WingetHelper.Services
+namespace WingetHelper.Services;
+
+public interface ICommandExecutor
 {
-    public interface ICommandExecutor
-    {
-        Task<TResult> ExecuteCommandAsync<TResult>(WingetCommandMetadata<TResult> commandMetadata);
-    }
+    Task<TResult> ExecuteCommandAsync<TResult>(WingetCommandMetadata<TResult> commandMetadata);
 }
